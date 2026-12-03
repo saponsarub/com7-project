@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrate CRM → POC 250</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --ink:#1d2421; --ink2:#4b5651; --muted:#7a857f; --line:#dde2dc;
+  --accent:#0f6b5c; --accent-soft:#e3f1ed; --warn:#9a5b00; --warn-soft:#fbf0dc; --code:#eef1ec; --phase2:#3c4fa8; --phase2-soft:#e6e9f7;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121614; --surface:#1a201d; --ink:#e6ece8; --ink2:#b4bfb9; --muted:#87938d; --line:#2c3531;
+  --accent:#4cc3aa; --accent-soft:#16302a; --warn:#e9b25a; --warn-soft:#33270f; --code:#222a26; --phase2:#97a6f0; --phase2-soft:#1f2440;
+}}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1a201d; --ink:#e6ece8; --ink2:#b4bfb9; --muted:#87938d; --line:#2c3531;
+  --accent:#4cc3aa; --accent-soft:#16302a; --warn:#e9b25a; --warn-soft:#33270f; --code:#222a26; --phase2:#97a6f0; --phase2-soft:#1f2440;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Thai",system-ui,sans-serif;padding:0 16px}
+.wrap{max-width:960px;margin:0 auto;padding-block:40px 80px}
+header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:8px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:34px;line-height:1.25;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:23px;margin:44px 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:24px 0 6px}
+p{margin:8px 0;max-width:68ch;color:var(--ink2)}
+.lead{font-size:17px;color:var(--ink2)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:14px}
+nav a{color:var(--accent);text-decoration:none}
+nav a:hover{text-decoration:underline}
+code,pre{font-family:"IBM Plex Mono",Consolas,monospace;font-size:13.5px}
+code{background:var(--code);padding:1px 6px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.6;margin:10px 0}
+pre .c{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+.tbl{overflow-x:auto}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:13px;letter-spacing:.02em}
+td code{white-space:nowrap}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:10px;margin:18px 0}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:center}
+.node b{display:block;font-size:15px}
+.node span{font-size:13px;color:var(--muted)}
+.arrow{color:var(--muted);font-size:20px}
+.phases{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.phase .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px}
+.p1 .tag{background:var(--accent-soft);color:var(--accent)}
+.p2 .tag{background:var(--phase2-soft);color:var(--phase2)}
+.phase h3{margin:8px 0 4px}
+.phase p{font-size:14.5px}
+ol.steps{list-style:none;padding:0;margin:14px 0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 18px 46px;border-left:2px solid var(--line);margin-left:15px}
+ol.steps>li:last-child{border-left-color:transparent}
+ol.steps>li::before{content:counter(s);position:absolute;left:-16px;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:700;display:grid;place-items:center;font-size:14px}
+ol.steps h3{margin:2px 0 4px}
+.note{background:var(--warn-soft);border-radius:8px;padding:12px 16px;margin:12px 0;font-size:14.5px}
+.note b{color:var(--warn)}
+.ok{background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:12px 0;font-size:14.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:720px){
+  h1{font-size:27px}
+  .flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);text-align:center}
+  .phases,.cols{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">SSOT · migrate · CRM</div>
+  <h1>Migrate CRM → เครื่อง POC 250</h1>
+  <p class="lead">ย้ายข้อมูล CRM 4 ตารางเข้าเครื่อง 250 แบบ <b>migrate ครั้งแรก</b> (ทำต่อได้หลายรอบ) แล้วตามด้วย <b>CDC อัปเดตทุกคืน</b> — รันเองทีละขั้น ตั้งเวลาด้วย Windows Task Scheduler หรือ Airflow</p>
+  <nav>
+    <a href="#overview">ภาพรวม</a><a href="#files">ไฟล์</a><a href="#config">ตั้งค่า</a><a href="#before">ก่อนเริ่ม</a>
+    <a href="#steps">รันทีละขั้น</a><a href="#schedule">ตั้งเวลา</a><a href="#airflow">Airflow</a><a href="#check">ดูผล</a><a href="#faq">ข้อควรรู้</a>
+  </nav>
+</header>
+
+<h2 id="overview">ภาพรวม</h2>
+<div class="flow">
+  <div class="node"><b>CRM</b><span>Aurora MySQL · crm_pool_prod<br>อ่านอย่างเดียว</span></div>
+  <div class="arrow">→</div>
+  <div class="node"><b>โค้ด migrate\crm</b><span>ทีละ 50,000 แถว<br>commit พร้อมสถานะ</span></div>
+  <div class="arrow">→</div>
+  <div class="node"><b>เครื่อง 250</b><span>ฐาน _db1_… · raw_crm<br>สถานะใน meta</span></div>
+</div>
+<div class="phases">
+  <div class="phase p1"><span class="tag">Phase 1</span><h3>migrate ครั้งแรก</h3>
+    <p>ดึงทั้งตารางเรียงตาม <code>id</code> · กำหนดได้ว่ารอบนี้เอากี่แถว · หยุด/พัง/เน็ตหลุด รอบหน้าทำต่อจาก id ล่าสุด · อาจใช้หลายคืนจนครบ</p></div>
+  <div class="phase p2"><span class="tag">Phase 2</span><h3>CDC อัปเดตรายวัน</h3>
+    <p>หลัง Phase 1 ครบ: ดึงเฉพาะ <b>แถวใหม่</b> (id ใหม่) + <b>แถวที่เปลี่ยน</b> (updated_at / created_at / order_date ตั้งแต่รอบที่แล้ว) → แทนที่แถวเดิม ไม่ซ้ำ</p></div>
+</div>
+<p><code>nightly.py</code> เลือกให้เองทีละตาราง: ยังไม่ครบ → Phase 1 ต่อ · ครบแล้ว → Phase 2 — ตั้งเวลาไฟล์นี้ไฟล์เดียวพอ</p>
+
+<h2 id="files">ไฟล์ในโฟลเดอร์ <code>D:\SSOT_TEST\02_code\bronze\crm</code></h2>
+<div class="tbl"><table>
+<tr><th>ไฟล์</th><th>ทำอะไร</th><th>เขียนลง 250?</th></tr>
+<tr><td><code>config.py</code></td><td>⚙ ตั้งค่าทั้งหมด: ตาราง · จำนวนแถว · ที่อยู่ฐาน</td><td>–</td></tr>
+<tr><td><code>common.py</code></td><td>ฟังก์ชันกลาง: ต่อฐาน · อ่าน/เขียน · สถานะ · log (ไม่ได้รันเอง)</td><td>–</td></tr>
+<tr><td><code>step1_check.py</code></td><td>เช็กการเชื่อมต่อ + ดูความคืบหน้าแต่ละตาราง</td><td>ไม่</td></tr>
+<tr><td><code>step2_create_tables.py</code></td><td>สร้าง schema / ตาราง (ครั้งเดียว · มีแล้วข้าม)</td><td>เฉพาะ <code>--apply</code></td></tr>
+<tr><td><code>phase1_initial.py</code></td><td>Phase 1 migrate ครั้งแรก</td><td>ใช่</td></tr>
+<tr><td><code>phase2_cdc.py</code></td><td>Phase 2 CDC รายวัน</td><td>ใช่</td></tr>
+<tr><td><code>nightly.py</code></td><td>รอบกลางคืน (Phase 1 ต่อ / Phase 2) — ตัวที่ตั้งเวลา</td><td>ใช่</td></tr>
+<tr><td><code>register_task.ps1</code></td><td>ตั้งเวลาบน Windows (Task Scheduler)</td><td>–</td></tr>
+<tr><td><code>airflow\dag_migrate_crm.py</code></td><td>DAG สำหรับ Airflow</td><td>–</td></tr>
+<tr><td><code>logs\</code></td><td>log ทุกครั้งที่รัน (สร้างเอง)</td><td>–</td></tr>
+</table></div>
+
+<h2 id="config">ตั้งค่า — <code>config.py</code></h2>
+<div class="tbl"><table>
+<tr><th>ค่า</th><th>ความหมาย</th><th>ค่าตอนนี้</th></tr>
+<tr><td><code>MAX_ROWS_PER_RUN</code></td><td>Phase 1: รอบหนึ่งดึงไม่เกินกี่แถว <b>ต่อตาราง</b> · <code>0</code> = ดึงจนครบ · ใส่ <code>--max-rows</code> ตอนรันแทนได้ (เฉพาะครั้งนั้น)</td><td>0</td></tr>
+<tr><td><code>BATCH_ROWS</code></td><td>อ่าน/เขียนครั้งละกี่แถว (CRM กำหนด ≤ 50,000)</td><td>50,000</td></tr>
+<tr><td><code>TABLES</code></td><td>ตาราง · <code>key</code> (id) · <code>cdc_col</code> (คอลัมน์หาแถวเปลี่ยน · ต้องมี index ที่ CRM) · <code>overlap_days</code> (ย้อนกี่วัน)</td><td>4 ตาราง</td></tr>
+<tr><td><code>TARGET_SERVER</code></td><td>เครื่องปลายทาง · รันบนเครื่อง 250 เองให้ตั้ง env <code>SSOT_TEST_SERVER=localhost,18963</code></td><td>192.168.43.250,18963</td></tr>
+</table></div>
+<div class="tbl"><table>
+<tr><th>ตาราง</th><th>CDC ใช้</th><th>ย้อน</th><th>หมายเหตุ</th></tr>
+<tr><td>customer_master</td><td><code>updated_at</code></td><td>1 วัน</td><td>21.05 ล้านแถว (นับจริง 19 พ.ย.)</td></tr>
+<tr><td>members</td><td><code>updated_at</code></td><td>1 วัน</td><td>9.00 ล้านแถว</td></tr>
+<tr><td>member_auth</td><td><code>created_at</code></td><td>1 วัน</td><td>ไม่มี updated_at → เห็นเฉพาะแถวใหม่ · 2.03 ล้านแถว</td></tr>
+<tr><td>customers_order_ingestion</td><td><code>order_date</code></td><td>7 วัน</td><td>updated_at ไม่มี index ที่ CRM · 12.29 ล้านแถว</td></tr>
+</table></div>
+
+<h2 id="before">ก่อนเริ่ม (ครั้งเดียว)</h2>
+<div class="cols">
+<div><h3>ติดตั้ง</h3>
+<pre>pip install pyodbc pymysql cryptography</pre>
+<p>+ <b>ODBC Driver 18 for SQL Server</b> (เครื่องนี้มีแล้ว)</p></div>
+<div><h3>env ระดับ User (ไม่มีรหัสในไฟล์ใดๆ)</h3>
+<pre>[Environment]::SetEnvironmentVariable("CRM_USER","...","User")
+[Environment]::SetEnvironmentVariable("CRM_PWD","...","User")
+[Environment]::SetEnvironmentVariable("SSOT_TEST_USER","...","User")
+[Environment]::SetEnvironmentVariable("SSOT_TEST_PWD","...","User")</pre>
+<p>ตั้งเสร็จ <b>ปิดแล้วเปิดหน้าต่างใหม่</b></p></div>
+</div>
+<p>ต้องอยู่ในเครือข่ายออฟฟิศ (CRM รับเฉพาะ IP ออฟฟิศ · ไม่ต้อง VPN)</p>
+
+<h2 id="steps">รันทีละขั้น</h2>
+<pre>cd D:\SSOT_TEST\02_code\bronze\crm</pre>
+<ol class="steps">
+<li><h3>เช็ก + ดูสถานะ</h3>
+<pre>python step1_check.py</pre>
+<p>ต้องขึ้น "ต่อ CRM ได้" และ "ต่อเครื่อง 250 ได้" · ตารางแสดง CRM มีกี่แถว · 250 มีแล้วกี่แถว · รอบหน้าจะทำอะไร (อ่านอย่างเดียว · รันได้ตลอด)</p></li>
+<li><h3>สร้างตาราง (ครั้งเดียว)</h3>
+<pre>python step2_create_tables.py          <span class="c"># ดู SQL ก่อน</span>
+python step2_create_tables.py --apply  <span class="c"># สร้างจริง · ตารางที่มีแล้วข้าม ไม่ลบ</span></pre>
+<p>ตอนนี้มีตารางครบแล้ว — รันได้แต่จะข้ามทั้งหมด</p></li>
+<li><h3>Phase 1 · ลองน้อยๆ</h3>
+<pre>python phase1_initial.py --table member_auth --max-rows 100000
+python step1_check.py</pre></li>
+<li><h3>Phase 1 · โหลดจริง</h3>
+<pre>python phase1_initial.py --max-rows 2000000   <span class="c"># ทีละ 2 ล้านแถว/ตาราง แล้วรันซ้ำ</span>
+python phase1_initial.py                      <span class="c"># หรือดึงจนครบ (CRM 44.4 ล้านแถว · กลางคืน ~4–5 ชม.)</span></pre>
+<p>หยุดได้ทุกเมื่อ (Ctrl+C) · รันคำสั่งเดิมซ้ำ = ทำต่อจาก id ล่าสุด · ตารางที่ครบแล้วจะถูกข้าม</p></li>
+<li><h3>ตั้งเวลาให้ทำต่อ/อัปเดตทุกคืน</h3>
+<p>เลือก <a href="#schedule">Windows Task Scheduler</a> หรือ <a href="#airflow">Airflow</a> อย่างใดอย่างหนึ่ง</p></li>
+<li><h3>Phase 2 · สั่งเอง (ปกติ nightly ทำให้)</h3>
+<pre>python phase2_cdc.py</pre></li>
+</ol>
+<div class="ok">ข้อมูลกับ "id ล่าสุด" commit พร้อมกันทุก 50,000 แถว → ไม่มีแถวหาย ไม่มีแถวซ้ำ แม้หยุดกลางทาง · ทดสอบแล้วในตารางจำลอง (Phase 1 หยุด/ทำต่อ · ครบแล้วเปลี่ยนเป็น Phase 2 · upsert แถวที่เปลี่ยน · เพิ่มแถวใหม่)</div>
+
+<h2 id="schedule">ตั้งเวลา · Windows Task Scheduler</h2>
+<pre>powershell -ExecutionPolicy Bypass -File register_task.ps1 -MaxHours 8            <span class="c"># ทุกคืน 00:00</span>
+powershell -ExecutionPolicy Bypass -File register_task.ps1 -MaxRows 5000000       <span class="c"># จำกัด Phase 1 ต่อคืน</span>
+powershell -ExecutionPolicy Bypass -File register_task.ps1 -Background            <span class="c"># เครื่อง server (ไม่มีคน login)</span></pre>
+<div class="tbl"><table>
+<tr><th>ทำอะไร</th><th>คำสั่ง</th></tr>
+<tr><td>รันเดี๋ยวนี้</td><td><code>Start-ScheduledTask "SSOT migrate crm"</code></td></tr>
+<tr><td>ปิดชั่วคราว / เปิดกลับ</td><td><code>Disable-ScheduledTask "SSOT migrate crm"</code> · <code>Enable-ScheduledTask "SSOT migrate crm"</code></td></tr>
+<tr><td>ผลรอบล่าสุด</td><td><code>Get-ScheduledTaskInfo "SSOT migrate crm"</code> → LastTaskResult 0 สำเร็จ · 1 มีตารางพัง · 267009 กำลังรัน</td></tr>
+<tr><td>ลบ</td><td><code>register_task.ps1 -Remove</code></td></tr>
+</table></div>
+<div class="note"><b>สำคัญ:</b> task เก่า <code>SSOT ingest crm</code> (ชุดทดสอบ) ถูกปิดให้อัตโนมัติตอนรัน register_task.ps1 — ห้ามรันสองชุด หรือ Task Scheduler + Airflow พร้อมกัน เพราะใช้สถานะเดียวกันใน <code>meta.load_state</code></div>
+
+<h2 id="airflow">ตั้งเวลา · Airflow</h2>
+<p>DAG <code>ssot_migrate_crm</code> · ทุกคืน 00:00 เวลาไทย · ทีละตาราง (ไม่ขนาน) · พังแล้ว retry 2 ครั้ง (ทำต่อจากจุดค้างเอง) · ไม่รันซ้อน</p>
+<pre>check ─► load_customer_master ─► load_members ─► load_member_auth ─► load_customers_order_ingestion</pre>
+<ol class="steps">
+<li><h3>วางโค้ดบนเครื่อง worker</h3><p>คัดโฟลเดอร์ <code>migrate\crm</code> ไปเช่น <code>/opt/ssot/migrate/crm</code> แล้วแก้ <code>MIGRATE_DIR</code> / <code>PYTHON</code> บนหัวไฟล์ DAG</p></li>
+<li><h3>ติดตั้งบน worker</h3><pre>pip install pyodbc pymysql cryptography
+<span class="c"># + msodbcsql18 (ODBC Driver 18 for SQL Server บน Linux)</span></pre>
+<p>worker ต้องต่อ CRM (AWS 3306 · ใช้ IP ออฟฟิศ) และเครื่อง 250 (18963) ได้</p></li>
+<li><h3>สร้าง Connections (Admin → Connections)</h3>
+<div class="tbl"><table>
+<tr><th>Conn Id</th><th>Host</th><th>Port</th><th>Schema</th><th>Login / Password</th></tr>
+<tr><td><code>crm_mysql</code></td><td>crm-pool-th.cluster-ro-…rds.amazonaws.com</td><td>3306</td><td>–</td><td>ของ CRM</td></tr>
+<tr><td><code>poc250_mssql</code></td><td>192.168.43.250</td><td>18963</td><td>_db1_3f9c…2b8f</td><td>ของเครื่อง 250</td></tr>
+</table></div>
+<p>รหัสอยู่ที่ Airflow เท่านั้น · DAG ส่งเป็น env ให้โค้ดตอนรัน</p></li>
+<li><h3>(ไม่บังคับ) Variable</h3><p><code>migrate_crm_max_rows</code> = จำนวนแถว/ตาราง/คืนของ Phase 1 · ไม่ตั้ง = 0 (ไม่จำกัด)</p></li>
+<li><h3>วาง DAG แล้วเปิดใช้</h3><p>คัด <code>airflow\dag_migrate_crm.py</code> ไปไว้ใน <code>dags/</code> → เปิด DAG ในหน้า Airflow → Trigger ลองหนึ่งรอบ · ดู log ราย task ในหน้า Airflow</p></li>
+</ol>
+<div class="note"><b>ยังไม่ได้ทดสอบบน Airflow จริง</b> (เครื่องนี้ไม่มี Airflow) — ตรวจแล้วเฉพาะ syntax และคำสั่งที่ DAG เรียก (<code>nightly.py --table … --run-id …</code>) · ใช้ Airflow 2.4 ขึ้นไป</div>
+
+<h2 id="check">ดูผลบนเครื่อง 250</h2>
+<pre>SELECT tbl, mode, status, rows_loaded, last_key, watermark, last_ok_at
+FROM meta.load_state WHERE bu = 'crm';
+
+SELECT TOP 20 run_id, tbl, mode, status, rows_loaded, read_sec, write_sec, raw_rows, error
+FROM meta.load_history WHERE bu = 'crm' ORDER BY run_id DESC, tbl;</pre>
+<div class="tbl"><table>
+<tr><th>คอลัมน์</th><th>ค่า</th></tr>
+<tr><td><code>mode</code></td><td><b>full</b> = Phase 1 · <b>incr</b> = Phase 2 CDC</td></tr>
+<tr><td><code>status</code></td><td><b>running</b> = Phase 1 ยังไม่ครบ · <b>done</b> = ครบ/อัปเดตแล้ว · <b>partial</b> = หยุดตาม max rows · <b>failed</b> = พัง (รอบหน้าทำต่อเอง)</td></tr>
+<tr><td><code>last_key</code></td><td>id ล่าสุดที่โหลดแล้ว (จุดทำต่อ)</td></tr>
+<tr><td><code>watermark</code></td><td>เวลา CRM ตอนเริ่มรอบล่าสุด → CDC รอบหน้าอ่านตั้งแต่ watermark − overlap</td></tr>
+</table></div>
+
+<h2 id="faq">ข้อควรรู้</h2>
+<div class="tbl"><table>
+<tr><th>เรื่อง</th><th>รายละเอียด</th></tr>
+<tr><td>แถวที่ถูกลบใน CRM</td><td>CDC ไม่เห็น ยังค้างใน 250 → เดือนละครั้ง <code>python phase1_initial.py --table &lt;ชื่อ&gt; --restart</code></td></tr>
+<tr><td>orders แก้ย้อนหลัง</td><td>CDC ย้อนตาม order_date 7 วัน → order เก่ากว่านั้นที่ถูกแก้ทีหลังจะไม่ถูกดึงซ้ำ</td></tr>
+<tr><td>ความเร็ว</td><td>กลางคืนเร็วสุด (19 พ.ย.: เขียน 50k แถว 3–13 วินาที · กลางวัน 26–104 วินาที) · เช็กเครือข่าย: <code>python ..\..\ssot\tests\net_speed.py</code> (อัปโหลด ≥ 10 Mbit/s)</td></tr>
+<tr><td>สถานะเริ่มต้น</td><td>19 พ.ย. มีแล้ว 5.83 ล้านแถว: customer_master 900k · members 550k · member_auth 2.03M (ครบ → CDC) · orders 2.35M (Phase 1 ทำต่อจากตรงนี้)</td></tr>
+<tr><td><code>connection forcibly closed</code></td><td>เครือข่าย/เครื่อง 250 ตัดการเชื่อมต่อ → รันใหม่ (ทำต่อเอง) · Airflow retry ให้อัตโนมัติ</td></tr>
+<tr><td>ยังไม่ได้ตั้ง env</td><td>ข้อความ "ยังไม่ได้ตั้ง env …" → ตั้งตาม <a href="#before">ก่อนเริ่ม</a> แล้วเปิดหน้าต่างใหม่</td></tr>
+</table></div>
+
+<footer>SSOT POC · migrate CRM · อัปเดต 19 พ.ย. 2026 · โครงเดียวกันจะใช้กับฐานถัดไป (EV GI = GI Core · ITEC · K2 · ITOS · D365) ในโฟลเดอร์ <code>migrate\&lt;ฐาน&gt;</code></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<title>คู่มือ Prefect SSOT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: คู่มือ 2 คอลัมน์ · สารบัญติดซ้าย (มือถือซ่อนเป็นแถบบน) · คำสั่งอยู่ในกล่อง terminal มีปุ่มคัดลอก · สถานะ run ใช้ป้ายสีเดียวกับในเว็บ Prefect */
+:root {
+  --bg: #F2F4F8; --surface: #FFFFFF; --ink: #141B2D; --muted: #5A6377; --faint: #8A93A6; --line: #DCE1EA;
+  --accent: #2B48C9; --accent-soft: #E7ECFF;
+  --term-bg: #131A2A; --term-fg: #DCE3F1; --term-dim: #8792AA; --term-key: #9DB4FF;
+  --ok: #24794A; --ok-soft: #E1F2E8; --bad: #B2321C; --bad-soft: #FBE5E0; --run: #2B48C9; --run-soft: #E7ECFF;
+  --late: #976106; --late-soft: #FBEFD6; --idle: #5A6377; --idle-soft: #ECEFF4;
+  --f-display: "Anuphan", "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --f-body: "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D1220; --surface: #151C2D; --ink: #E3E8F3; --muted: #9AA4BA; --faint: #6D7790; --line: #252F45;
+  --accent: #8FA6FF; --accent-soft: #1D2747;
+  --term-bg: #0A0F1A; --term-fg: #DCE3F1; --term-dim: #7A859D; --term-key: #9DB4FF;
+  --ok: #63C48F; --ok-soft: #13301F; --bad: #F2826D; --bad-soft: #3A1C17; --run: #8FA6FF; --run-soft: #1D2747;
+  --late: #E5AE4E; --late-soft: #352812; --idle: #9AA4BA; --idle-soft: #222B3E;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0D1220; --surface: #151C2D; --ink: #E3E8F3; --muted: #9AA4BA; --faint: #6D7790; --line: #252F45;
+  --accent: #8FA6FF; --accent-soft: #1D2747;
+  --term-bg: #0A0F1A; --term-fg: #DCE3F1; --term-dim: #7A859D; --term-key: #9DB4FF;
+  --ok: #63C48F; --ok-soft: #13301F; --bad: #F2826D; --bad-soft: #3A1C17; --run: #8FA6FF; --run-soft: #1D2747;
+  --late: #E5AE4E; --late-soft: #352812; --idle: #9AA4BA; --idle-soft: #222B3E;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.7; }
+.page { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 36px 80px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 700; }
+h2 { font-size: 25px; font-weight: 700; }
+h3 { font-size: 17.5px; font-weight: 600; }
+p { margin: 0; max-width: 70ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--f-mono); font-size: 0.87em; background: var(--accent-soft); color: var(--ink); border-radius: 4px; padding: 0 5px; overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+
+/* สารบัญ */
+aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; display: grid; gap: 10px; }
+aside .label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+aside nav { display: grid; gap: 2px; border-left: 2px solid var(--line); }
+aside nav a { color: var(--muted); text-decoration: none; padding: 4px 0 4px 14px; margin-left: -2px; border-left: 2px solid transparent; font-size: 14.5px; }
+aside nav a:hover { color: var(--ink); border-left-color: var(--accent); }
+@media (max-width: 860px) {
+  aside { position: static; }
+  aside nav { display: flex; flex-wrap: wrap; gap: 6px; border: 0; }
+  aside nav a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; margin: 0; background: var(--surface); }
+}
+
+main { display: grid; gap: 64px; min-width: 0; }
+section { display: grid; gap: 20px; scroll-margin-top: 20px; min-width: 0; }
+.lede { display: grid; gap: 14px; }
+.lede .eyebrow { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.lede p { font-size: 17px; color: var(--muted); }
+.head { display: grid; gap: 6px; }
+
+/* แผนภาพการทำงาน */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; align-items: stretch; }
+.flow > div { background: var(--surface); border: 1px solid var(--line); padding: 16px 16px 18px; display: grid; gap: 6px; align-content: start; position: relative; min-width: 0; }
+.flow > div + div { border-left: 0; }
+.flow > div:first-child { border-radius: 10px 0 0 10px; }
+.flow > div:last-child { border-radius: 0 10px 10px 0; }
+.flow > div + div::before { content: "→"; position: absolute; left: -11px; top: 16px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: 12px; display: grid; place-items: center; line-height: 1; }
+.flow .k { font-family: var(--f-mono); font-size: 12.5px; color: var(--accent); }
+.flow b { font-family: var(--f-display); font-weight: 600; }
+.flow span { font-size: 13.5px; color: var(--muted); }
+@media (max-width: 700px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow > div + div { border-left: 1px solid var(--line); border-top: 0; }
+  .flow > div:first-child { border-radius: 10px 10px 0 0; }
+  .flow > div:last-child { border-radius: 0 0 10px 10px; }
+  .flow > div + div::before { content: "↓"; left: 16px; top: -11px; }
+}
+
+/* ตาราง */
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; background: var(--bg); white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+td.wrap { white-space: normal; }
+
+/* ขั้นตอน */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; }
+ol.steps > li::before { content: counter(s); grid-row: span 3; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--surface); font-family: var(--f-display); font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+ol.steps > li > * { min-width: 0; }
+.done { display: inline-block; font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 0 9px; margin-left: 6px; vertical-align: 2px; }
+
+/* terminal */
+.term { position: relative; background: var(--term-bg); color: var(--term-fg); border-radius: 10px; min-width: 0; }
+.term .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 0 14px; font-size: 12px; color: var(--term-dim); font-family: var(--f-mono); }
+.term pre { margin: 0; padding: 8px 14px 14px; overflow-x: auto; font-family: var(--f-mono); font-size: 13.5px; line-height: 1.75; }
+.term .c { color: var(--term-dim); }
+.term .k { color: var(--term-key); }
+.copy { font: inherit; font-size: 12px; color: var(--term-fg); background: transparent; border: 1px solid var(--term-dim); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+.copy:hover { border-color: var(--term-fg); }
+
+/* ป้ายสถานะ */
+.st { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 11px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.s-ok { color: var(--ok); background: var(--ok-soft); }
+.s-bad { color: var(--bad); background: var(--bad-soft); }
+.s-run { color: var(--run); background: var(--run-soft); }
+.s-late { color: var(--late); background: var(--late-soft); }
+.s-idle { color: var(--idle); background: var(--idle-soft); }
+
+/* ภาพจำลองหน้า Runs */
+.mock { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.mock .top { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 13px; color: var(--muted); }
+.mock .top b { color: var(--ink); font-family: var(--f-display); }
+.mock .r { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.mock .r:first-of-type { border-top: 0; }
+.mock .r .n { font-family: var(--f-mono); font-size: 13px; overflow-wrap: anywhere; }
+.mock .r .f { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.mock .cap { padding: 8px 14px; font-size: 12.5px; color: var(--faint); border-top: 1px solid var(--line); }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+ul.ticks { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.tip { border-left: 3px solid var(--late); background: var(--late-soft); border-radius: 0 8px 8px 0; padding: 12px 16px; }
+.tip b { font-weight: 600; }
+footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+
+<div class="page">
+<aside>
+  <span class="label">สารบัญ</span>
+  <nav aria-label="สารบัญ">
+    <a href="#what">Prefect ทำอะไร</a>
+    <a href="#start">เริ่มใช้ครั้งแรก</a>
+    <a href="#jobs">งานที่มีตอนนี้</a>
+    <a href="#web">ใช้หน้าเว็บ</a>
+    <a href="#cli">ใช้คำสั่ง</a>
+    <a href="#add">เพิ่มงานเอง</a>
+    <a href="#func">ฟังก์ชันทั้งหมด</a>
+    <a href="#auto">รันเองตอนเปิดเครื่อง</a>
+    <a href="#fix">แก้ปัญหา</a>
+  </nav>
+</aside>
+
+<main>
+<header class="lede">
+  <span class="eyebrow">SSOT · CRM · UFUND</span>
+  <h1>คู่มือ Prefect สำหรับ pipeline ของเรา</h1>
+  <p>Prefect เป็นตัวคุมที่สั่งสคริปต์เดิมให้รันตามลำดับและตามเวลา แล้วเก็บผลกับ log ทุกบรรทัดไว้ดูในหน้าเว็บ โค้ดเดิมไม่ได้เปลี่ยน ยังรันมือได้เหมือนเดิมทุกตัว</p>
+  <p class="muted" style="font-size:14px">ไฟล์ทั้งหมดอยู่ที่ <code>D:\SSOT_TEST\02_code\orchestration\</code> · หน้าเว็บ <code>http://127.0.0.1:4200</code></p>
+</header>
+
+<section id="what">
+  <div class="head"><h2>Prefect ทำอะไร</h2><p class="muted">ข้อมูลไหลจากซ้ายไปขวา ทุกกล่องต้องมีถึงจะรันอัตโนมัติได้</p></div>
+  <div class="flow">
+    <div><span class="k">flows.py</span><b>รายการงาน</b><span>บอกว่ามีงานอะไร แต่ละงานมีกี่ขั้น รันกี่โมง</span></div>
+    <div><span class="k">serve</span><b>ตัวรอเวลา</b><span>หน้าต่างที่เปิดค้างไว้ ถึงเวลาก็สั่งงานรัน</span></div>
+    <div><span class="k">สคริปต์เดิม</span><b>ตัวทำงานจริง</b><span>nightly.py · run_clean.py · elt_ufund_app.py …</span></div>
+    <div><span class="k">server :4200</span><b>สมุดบันทึก + หน้าเว็บ</b><span>เก็บผลทุกรอบ ดู log กดรันซ้ำได้</span></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>คำ</th><th>หมายถึง</th><th>ของเรา</th></tr></thead>
+    <tbody>
+      <tr><td><b>flow</b></td><td class="wrap">งาน 1 ชุด (ฟังก์ชัน Python ที่ติด <code>@flow</code>)</td><td class="wrap"><code>crm-nightly</code> · <code>ufund-nightly</code> · <code>crm-check</code></td></tr>
+      <tr><td><b>task</b></td><td class="wrap">1 ขั้นในงาน (ติด <code>@task</code>)</td><td class="wrap">bronze · clean · silver · gold · mapping</td></tr>
+      <tr><td><b>deployment</b></td><td class="wrap">งาน + ตารางเวลา</td><td class="wrap"><code>crm-0100</code> (ตี 1) · <code>ufund-0200</code> (ตี 2)</td></tr>
+      <tr><td><b>flow run</b></td><td class="wrap">การรัน 1 รอบ ได้ชื่อสุ่ม</td><td class="wrap">เช่น <code>glittering-jacamar</code></td></tr>
+      <tr><td><b>server</b></td><td class="wrap">ฐานเก็บประวัติ + หน้าเว็บ</td><td class="wrap"><code>prefect server start</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="start">
+  <div class="head"><h2>เริ่มใช้ครั้งแรก</h2><p class="muted">ทำตามลำดับ ข้อที่มีป้ายเขียวทำไว้ให้แล้ว</p></div>
+  <ol class="steps">
+    <li><h3>ชี้ Prefect ไปที่ server ในเครื่อง <span class="done">ทำแล้ว</span></h3><p>ถ้าไม่ตั้ง การรันจะไปเข้า server ชั่วคราวแล้วไม่โผล่ในหน้าเว็บ</p>
+      <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre>prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api</pre></div></li>
+    <li><h3>เปิด server</h3><p>เปิดหน้าต่างนี้ค้างไว้ แล้วเข้า <code>http://127.0.0.1:4200</code> ในเบราว์เซอร์</p>
+      <div class="term"><div class="bar"><span>หน้าต่างที่ 1 · เปิดค้าง</span><button class="copy" type="button">คัดลอก</button></div><pre>prefect server start</pre></div></li>
+    <li><h3>ลองระบบ</h3><p>เช็กสถานะ CRM ทุกตาราง อ่านอย่างเดียว ไม่เขียนอะไร ใช้ไม่กี่วินาที แล้วไปดูผลในเมนู Runs</p>
+      <div class="term"><div class="bar"><span>หน้าต่างที่ 2</span><button class="copy" type="button">คัดลอก</button></div><pre>cd D:\SSOT_TEST\02_code\orchestration
+python flows.py check</pre></div></li>
+    <li><h3>รันงานจริง 1 รอบ</h3><p>CRM ครบ 5 ขั้นราว 40 นาที ดูความคืบหน้าทีละขั้นในหน้าเว็บ</p>
+      <div class="term"><div class="bar"><span>หน้าต่างที่ 2</span><button class="copy" type="button">คัดลอก</button></div><pre>python flows.py crm</pre></div></li>
+    <li><h3>เปิดตั้งเวลา</h3><p>หน้าต่างนี้ต้องเปิดค้างไว้ ถึงตี 1 รัน CRM ตี 2 รัน UFUND เอง หลังจากนี้เมนู Deployments จะมีงานขึ้นมา</p>
+      <div class="term"><div class="bar"><span>หน้าต่างที่ 3 · เปิดค้าง</span><button class="copy" type="button">คัดลอก</button></div><pre>cd D:\SSOT_TEST\02_code\orchestration
+python flows.py serve</pre></div></li>
+  </ol>
+  <div class="tip"><b>ไม่อยากเปิดหน้าต่างเองทุกวัน</b> ใช้หัวข้อ <a href="#auto">รันเองตอนเปิดเครื่อง</a> ให้ข้อ 2 กับข้อ 5 เปิดเองทุกครั้งที่ login</div>
+</section>
+
+<section id="jobs">
+  <div class="head"><h2>งานที่มีตอนนี้</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>flow</th><th>ทำอะไร</th><th>เวลา (ไทย)</th><th>รันมือ</th></tr></thead>
+    <tbody>
+      <tr><td><code>crm-check</code></td><td class="wrap">เช็กสถานะ CRM ทุกตาราง (อ่านอย่างเดียว)</td><td>กด Run เอง</td><td><code>python flows.py check</code></td></tr>
+      <tr><td><code>crm-nightly</code></td><td class="wrap">bronze → clean → silver → gold → mapping · ขั้นที่ล้มเพราะเน็ตหลุด ลองใหม่เอง 2 ครั้ง</td><td>01:00</td><td><code>python flows.py crm</code></td></tr>
+      <tr><td><code>ufund-nightly</code></td><td class="wrap">collection.closed → ใบสมัคร → ใบเสนอราคา → Ufund_App → Ufund_Portfolio · ฝั่งไหนล้ม ฝั่งอื่นทำต่อ</td><td>02:00</td><td><code>python flows.py ufund</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">ยังไม่อยู่ใน Prefect: pipeline BU อื่น (ITEC · K2 · ITOS · D365 · GI Core) · EV7 taxi · อัปเดต DB catalog — เพิ่มเองได้ตามหัวข้อ <a href="#add">เพิ่มงานเอง</a></p>
+</section>
+
+<section id="web">
+  <div class="head"><h2>ใช้หน้าเว็บ</h2><p class="muted"><code>http://127.0.0.1:4200</code> · เมนูอยู่ซ้ายมือ</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>เมนู</th><th>ดูอะไร</th><th>ใช้ตอนไหน</th></tr></thead>
+    <tbody>
+      <tr><td><b>Dashboard</b></td><td class="wrap">ภาพรวมวันนี้ ผ่านกี่รอบ ล้มกี่รอบ</td><td class="wrap">เปิดดูทุกเช้า</td></tr>
+      <tr><td><b>Runs</b></td><td class="wrap">การรันทุกรอบ ล่าสุดอยู่บน</td><td class="wrap">ดูผล อ่าน log หาสาเหตุที่ล้ม</td></tr>
+      <tr><td><b>Flows</b></td><td class="wrap">รายชื่องานและประวัติของแต่ละงาน</td><td class="wrap">ดูว่างานนี้ล้มบ่อยไหม</td></tr>
+      <tr><td><b>Deployments</b></td><td class="wrap">งานที่ตั้งเวลา · ปุ่ม Run · สวิตช์ Schedule</td><td class="wrap">สั่งรันทันที หยุดตารางชั่วคราว</td></tr>
+      <tr><td><b>Automations</b></td><td class="wrap">กติกา เช่น ล้มแล้วแจ้งเตือน</td><td class="wrap">ไว้ตั้งทีหลัง</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="two">
+    <div class="mock" aria-label="ตัวอย่างหน้า Runs">
+      <div class="top"><b>Runs</b><span>ตัวอย่างหน้าตา</span></div>
+      <div class="r"><span class="n">glittering-jacamar</span><span class="f">crm-nightly</span><span class="st s-run">Running</span></div>
+      <div class="r"><span class="n">faithful-rabbit</span><span class="f">crm-nightly</span><span class="st s-bad">Failed</span></div>
+      <div class="r"><span class="n">nocturnal-shark</span><span class="f">crm-check</span><span class="st s-ok">Completed</span></div>
+      <div class="r"><span class="n">(รอบตี 2)</span><span class="f">ufund-nightly</span><span class="st s-late">Late</span></div>
+      <div class="r"><span class="n">(รอบพรุ่งนี้)</span><span class="f">crm-nightly</span><span class="st s-idle">Scheduled</span></div>
+      <div class="cap">ชื่อรอบเป็นชื่อสุ่ม · กดที่ชื่อเพื่อเข้าไปดูรายละเอียด</div>
+    </div>
+    <div class="card">
+      <h3>อ่านสีป้าย</h3>
+      <ul class="ticks">
+        <li><span class="st s-ok">Completed</span> ผ่านครบ</li>
+        <li><span class="st s-bad">Failed</span> ล้ม ต้องเข้าไปดู log</li>
+        <li><span class="st s-run">Running</span> กำลังรัน</li>
+        <li><span class="st s-late">Late</span> เลยเวลาแล้วยังไม่เริ่ม เพราะหน้าต่าง serve ไม่ได้เปิด</li>
+        <li><span class="st s-idle">Scheduled</span> รอถึงเวลา</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>เช้านี้ผ่านไหม และถ้าล้มทำยังไง</h3>
+      <ol class="steps">
+        <li><span>เมนู <b>Runs</b> ดูสีป้ายของรอบเมื่อคืน</span></li>
+        <li><span>ถ้าแดง กดชื่อรอบนั้น แล้วไปแท็บ <b>Task Runs</b> หาขั้นที่เป็นสีแดง</span></li>
+        <li><span>กดขั้นนั้น อ่าน <b>Logs</b> จากล่างขึ้นบน บรรทัดท้าย ๆ คือ error จริง</span></li>
+        <li><span>แก้สาเหตุ แล้วรันซ้ำ: ปุ่ม <b>Retry</b> ในหน้ารอบนั้น (ใช้ได้กับรอบที่มาจาก Deployments) · รอบที่รันมือ ให้สั่งคำสั่งเดิมอีกครั้ง</span></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>สั่งรันทันทีจากหน้าเว็บ</h3>
+      <ol class="steps">
+        <li><span>เมนู <b>Deployments</b> กด <code>crm-0100</code></span></li>
+        <li><span>ปุ่ม <b>Run</b> มุมขวาบน</span></li>
+        <li><span><b>Quick run</b> = รันด้วยค่าปกติ · <b>Custom run</b> = แก้ค่าก่อน เช่น <code>start</code> เป็น <code>clean</code> เพื่อข้ามดึงข้อมูล หรือติ๊ก <code>quick</code> ของ UFUND</span></li>
+      </ol>
+      <p class="muted">หยุดตารางชั่วคราว (เช่นช่วงปิดปรับปรุงเครื่อง 250): Deployments → ปิดสวิตช์ <b>Schedule</b> ของแถวนั้น</p>
+    </div>
+  </div>
+</section>
+
+<section id="cli">
+  <div class="head"><h2>ใช้คำสั่ง</h2><p class="muted">PowerShell · เริ่มที่ <code>cd D:\SSOT_TEST\02_code\orchestration</code> · เลขรอบ (ID) ดูได้จาก <code>prefect flow-run ls</code></p></div>
+  <div class="term"><div class="bar"><span>รันงาน</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">python flows.py check</span>              <span class="c"># ลองระบบ: สถานะ CRM (อ่านอย่างเดียว)</span>
+<span class="k">python flows.py crm</span>                <span class="c"># CRM ครบ 5 ขั้น (~40 นาที)</span>
+<span class="k">python flows.py crm --from clean</span>   <span class="c"># ข้ามดึงข้อมูล เริ่มที่ clean</span>
+<span class="k">python flows.py crm --from gold</span>    <span class="c"># เริ่มที่ gold</span>
+<span class="k">python flows.py ufund</span>              <span class="c"># UFUND ครบ (~2 ชม. 47 นาที)</span>
+<span class="k">python flows.py ufund --quick</span>      <span class="c"># UFUND ข้ามใบเสนอราคา (~50 นาที)</span>
+<span class="k">python flows.py serve</span>              <span class="c"># เปิดตั้งเวลา (เปิดหน้าต่างค้าง)</span></pre></div>
+  <div class="term"><div class="bar"><span>ดูผล</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">prefect flow-run ls --limit 10</span>          <span class="c"># 10 รอบล่าสุด + สถานะ</span>
+<span class="k">prefect flow-run ls --state Failed</span>      <span class="c"># เฉพาะรอบที่ล้ม</span>
+<span class="k">prefect flow-run logs &lt;ID&gt;</span>              <span class="c"># log ทั้งหมดของรอบนั้น</span>
+<span class="k">prefect flow-run watch &lt;ID&gt;</span>             <span class="c"># ดูสดจนจบ</span></pre></div>
+  <div class="term"><div class="bar"><span>สั่งงานที่ตั้งเวลา (ต้องเปิด serve ก่อน)</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">prefect deployment ls</span>                                         <span class="c"># รายชื่องานที่ตั้งเวลา</span>
+<span class="k">prefect deployment run "crm-nightly/crm-0100"</span>                 <span class="c"># รัน CRM ทันที</span>
+<span class="k">prefect deployment run "crm-nightly/crm-0100" -p start=clean</span>  <span class="c"># รันเริ่มที่ clean</span>
+<span class="k">prefect deployment run "ufund-nightly/ufund-0200" -p quick=true</span>
+<span class="k">prefect flow-run retry &lt;ID&gt;</span>                                   <span class="c"># รันรอบที่ล้มซ้ำ</span>
+<span class="k">prefect flow-run cancel &lt;ID&gt;</span>                                  <span class="c"># หยุดรอบที่กำลังรัน</span></pre></div>
+</section>
+
+<section id="add">
+  <div class="head"><h2>เพิ่มงานเอง</h2><p class="muted">3 ขั้น แก้ไฟล์เดียวคือ <code>flows.py</code></p></div>
+  <ol class="steps">
+    <li><h3>สคริปต์ต้องรันเดี่ยวได้</h3><p><code>python xxx.py</code> สำเร็จจบด้วย exit 0 · ล้มให้ <code>sys.exit(1)</code> · รหัสผ่านอ่านจาก env ห้ามเขียนในไฟล์</p></li>
+    <li><h3>เพิ่ม flow ในหมวด 2 ของ <code>flows.py</code></h3><p>1 บรรทัด = 1 ขั้น · <code>run</code> ต้องผ่าน · <code>try_run</code> ล้มได้แล้วทำต่อ · มีแม่แบบคอมเมนต์ไว้ในไฟล์แล้ว</p>
+      <div class="term"><div class="bar"><span>flows.py · หมวด 2</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">@flow</span>(name="my-job")
+def my_flow():
+    run("ขั้น 1", code(r"โฟลเดอร์\step1.py"))
+    run("ขั้น 2", code(r"โฟลเดอร์\step2.py"), "--option", "x", retries=2)
+    try_run("ขั้น 3", code(r"โฟลเดอร์\step3.py"))
+    <span class="c"># code(...) = path ใต้ D:\SSOT_TEST\02_code · ไฟล์ที่อื่นใส่ path เต็ม r"D:\..."</span></pre></div>
+      <p>ลองรัน 1 รอบ: <code>python -c "from flows import my_flow; my_flow()"</code></p></li>
+    <li><h3>ใส่ตารางเวลาในหมวด 3 (<code>serve_all()</code>)</h3><p>แล้วปิดหน้าต่าง serve เปิดใหม่ งานใหม่จะขึ้นในเมนู Deployments</p>
+      <div class="term"><div class="bar"><span>flows.py · หมวด 3</span><button class="copy" type="button">คัดลอก</button></div><pre>my_flow.to_deployment(name="my-job-0700", schedules=[cron("0 7 * * *")]),</pre></div></li>
+  </ol>
+  <div class="tbl"><table>
+    <thead><tr><th>cron</th><th>แปลว่า</th></tr></thead>
+    <tbody>
+      <tr><td><code>0 1 * * *</code></td><td>ตี 1 ทุกวัน</td></tr>
+      <tr><td><code>30 6 * * 1-5</code></td><td>06:30 จันทร์ถึงศุกร์</td></tr>
+      <tr><td><code>0 7 * * 1</code></td><td>วันจันทร์ 07:00</td></tr>
+      <tr><td><code>*/30 * * * *</code></td><td>ทุก 30 นาที</td></tr>
+      <tr><td><code>0 2 1 * *</code></td><td>ตี 2 วันที่ 1 ของทุกเดือน</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">ลำดับช่อง: นาที · ชั่วโมง · วันที่ · เดือน · วันในสัปดาห์ (0 หรือ 7 = อาทิตย์) · <code>*</code> = ทุกค่า · เวลาเป็นเวลาไทยเพราะใส่ <code>timezone=TZ</code></p>
+</section>
+
+<section id="func">
+  <div class="head"><h2>ฟังก์ชันทั้งหมด</h2><p class="muted">3 กลุ่ม: ของ Prefect · ของ <code>steps.py</code> (เครื่องมือเรา) · ของ <code>flows.py</code> (งานเรา)</p></div>
+
+  <h3>ของ Prefect <span class="muted">· <code>from prefect import ...</code></span></h3>
+  <div class="tbl"><table>
+    <thead><tr><th>ฟังก์ชัน</th><th>ทำอะไร</th><th>ตัวอย่าง</th></tr></thead>
+    <tbody>
+      <tr><td><code>@flow(name=...)</code></td><td class="wrap">ติดหน้าฟังก์ชัน → กลายเป็น "งาน" 1 ชุด · <code>name</code> คือชื่อที่ขึ้นในเว็บ · เรียกฟังก์ชันตรง ๆ = รัน 1 รอบ</td><td class="wrap"><code>@flow(name="crm-nightly")</code></td></tr>
+      <tr><td><code>@task(...)</code></td><td class="wrap">ติดหน้าฟังก์ชัน → กลายเป็น "ขั้น" ในงาน (เห็นเป็นกล่องแยกในเว็บ มีสถานะ + log ของตัวเอง) · เราใช้ตัวเดียวใน <code>steps.py</code></td><td class="wrap"><code>@task(name="run-script", task_run_name="{name}")</code></td></tr>
+      <tr><td><code>.with_options(...)</code></td><td class="wrap">ก๊อป task แล้วเปลี่ยนค่า เช่น ลองใหม่กี่ครั้ง ห่างกี่วินาที</td><td class="wrap"><code>task.with_options(retries=2, retry_delay_seconds=120)</code></td></tr>
+      <tr><td><code>get_run_logger()</code></td><td class="wrap">ตัวเขียน log ที่ไปขึ้นในเว็บ · <code>.info</code> / <code>.warning</code> / <code>.error</code></td><td class="wrap"><code>get_run_logger().warning("มีรอบอื่นรันอยู่")</code></td></tr>
+      <tr><td><code>flow.to_deployment(...)</code></td><td class="wrap">จับ flow + ตารางเวลา + ค่าตั้งต้น → 1 deployment · <code>parameters</code> = ค่าที่ส่งเข้า flow ทุกรอบ</td><td class="wrap"><code>ufund_flow.to_deployment(name="ufund-quick", parameters={"quick": True})</code></td></tr>
+      <tr><td><code>serve(d1, d2, ...)</code></td><td class="wrap">ลงทะเบียน deployment ทั้งหมดกับ server แล้วนั่งรอรันตามเวลา · ปิดหน้าต่าง = หยุด</td><td class="wrap"><code>serve(crm_dep, ufund_dep)</code></td></tr>
+      <tr><td><code>Cron(expr, timezone=)</code></td><td class="wrap">ตารางเวลาแบบ cron · <span class="muted">from prefect.schedules</span> · เราห่อไว้เป็น <code>cron()</code> ให้เป็นเวลาไทยอัตโนมัติ</td><td class="wrap"><code>Cron("0 1 * * *", timezone="Asia/Bangkok")</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>ของ <code>steps.py</code> <span class="muted">· เครื่องมือเรา ใช้ใน flows.py · ปกติไม่ต้องแก้</span></h3>
+  <div class="tbl"><table>
+    <thead><tr><th>ฟังก์ชัน</th><th>ทำอะไร</th><th>ตัวอย่าง</th></tr></thead>
+    <tbody>
+      <tr><td><code>run(ชื่อ, สคริปต์, *arg, retries=0)</code></td><td class="wrap">รันสคริปต์ 1 ตัวเป็น 1 ขั้น · <b>ต้องผ่าน</b> · ล้ม → ลองใหม่ตาม <code>retries</code> (ห่าง 2 นาที) → ยังล้ม = flow หยุด</td><td class="wrap"><code>run("gold", code(r"gold\run_gold.py"), retries=2)</code></td></tr>
+      <tr><td><code>try_run(ชื่อ, สคริปต์, *arg)</code></td><td class="wrap">รันสคริปต์ 1 ตัว · <b>ล้มได้</b> แค่เตือน แล้วทำต่อ · คืน <code>True</code> = ผ่าน / <code>False</code> = ล้ม</td><td class="wrap"><code>if not try_run("bronze", s): ...</code></td></tr>
+      <tr><td><code>code(path)</code></td><td class="wrap">path เต็มใต้ <code>D:\SSOT_TEST\02_code</code></td><td class="wrap"><code>code(r"gold\run_gold.py")</code></td></tr>
+      <tr><td><code>ufund(path)</code></td><td class="wrap">path เต็มใต้ <code>D:\SSOT_TEST\migrate_oper_ufund</code></td><td class="wrap"><code>ufund("elt_ufund_app.py")</code></td></tr>
+      <tr><td><code>cron(expr)</code></td><td class="wrap">ตารางเวลา cron เวลาไทย (ห่อ <code>Cron</code> ของ Prefect)</td><td class="wrap"><code>cron("0 7 * * 1")</code> = จันทร์ 07:00</td></tr>
+      <tr><td><code>with crm_lock() as got:</code></td><td class="wrap">ล็อก <code>pipeline:ssot</code> บน 250 กันรันซ้อนกับ pipeline.py / Task Scheduler · <code>got=False</code> = มีรอบอื่นรันอยู่ · ออกจาก <code>with</code> = ปล่อยล็อกเอง</td><td class="wrap"><code>if not got: return "locked"</code></td></tr>
+      <tr><td><code>_run_script(...)</code></td><td class="wrap muted">ตัวจริงที่ <code>run</code>/<code>try_run</code> เรียก (เป็น <code>@task</code>) · เปิดสคริปต์เป็นโปรแกรมแยก ส่งทุกบรรทัดเข้า log · ล้มแนบ 15 บรรทัดท้าย · ไม่ต้องเรียกเอง</td><td class="wrap"></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>ของ <code>flows.py</code> <span class="muted">· งานเรา</span></h3>
+  <div class="tbl"><table>
+    <thead><tr><th>ฟังก์ชัน</th><th>ชื่อในเว็บ</th><th>ทำอะไร</th><th>เรียกเอง</th></tr></thead>
+    <tbody>
+      <tr><td><code>check_flow()</code></td><td><code>crm-check</code></td><td class="wrap">เช็กสถานะ CRM (อ่านอย่างเดียว)</td><td><code>python flows.py check</code></td></tr>
+      <tr><td><code>crm_flow(start="bronze")</code></td><td><code>crm-nightly</code></td><td class="wrap">CRM 5 ขั้น · <code>start</code> = เริ่มจากขั้นไหน</td><td><code>python flows.py crm --from gold</code></td></tr>
+      <tr><td><code>ufund_flow(quick=False)</code></td><td><code>ufund-nightly</code></td><td class="wrap">UFUND 3 ชุด · <code>quick=True</code> ข้ามใบเสนอราคา</td><td><code>python flows.py ufund --quick</code></td></tr>
+      <tr><td><code>serve_all()</code></td><td class="muted">–</td><td class="wrap">ตั้งเวลา crm-0100 · ufund-0200 · crm-check แล้วรอรัน</td><td><code>python flows.py serve</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="term"><div class="bar"><span>ประกอบกันยังไง</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="c"># flows.py</span>
+<span class="k">@flow</span>(name="crm-nightly")                 <span class="c"># Prefect: นี่คืองาน 1 ชุด</span>
+def crm_flow(start="bronze"):
+    with crm_lock() as got:                   <span class="c"># steps.py: กันรันซ้อน</span>
+        run("gold", code(r"gold\run_gold.py"), retries=2)   <span class="c"># steps.py → @task 1 ขั้น</span>
+
+serve(crm_flow.to_deployment(name="crm-0100", schedules=[cron("0 1 * * *")]))
+<span class="c">#     Prefect: จับงาน + เวลา            steps.py: เวลาไทย</span></pre></div>
+</section>
+
+<section id="auto">
+  <div class="head"><h2>รันเองตอนเปิดเครื่อง</h2><p class="muted">ตั้ง Task Scheduler 2 ตัว ให้เปิด server กับ serve เองทุกครั้งที่ login · ไม่ต้องสิทธิ์ admin · ทำครั้งเดียว</p></div>
+  <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">powershell -ExecutionPolicy Bypass -File D:\SSOT_TEST\02_code\orchestration\setup_autostart.ps1</span>
+<span class="c"># ให้ Prefect คุม CRM แทน task เดิม: ต่อท้ายด้วย -DisableOldCrmTask</span>
+<span class="c"># ยกเลิกทั้งหมด: ต่อท้ายด้วย -Remove</span></pre></div>
+  <div class="two">
+    <div class="card"><h3>เงื่อนไข</h3><ul class="ticks">
+      <li>เครื่องเปิดและ login อยู่ตอนตี 1 (เหมือน Task Scheduler เดิม)</li>
+      <li>ใช้ env ของ user นี้: <code>SSOT_TEST_*</code> <code>CRM_*</code> <code>K2_*</code></li>
+      <li>เสียบสาย LAN ดีกว่า Wi-Fi · เน็ตไปเครื่อง 250 หลุดบ่อยตอนใช้ Wi-Fi</li>
+    </ul></div>
+    <div class="card"><h3>รันซ้อนกันไม่ได้</h3><p>CRM ใช้ล็อกบนเครื่อง 250 ตัวเดียวกับ <code>pipeline.py</code> ถ้า Task Scheduler เดิมกับ Prefect เริ่มพร้อมกัน ตัวที่สองออกเอง · ใช้ Prefect ผ่าน 2–3 คืนแล้วค่อยปิด task เดิม</p></div>
+  </div>
+</section>
+
+<section id="fix">
+  <div class="head"><h2>แก้ปัญหา</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>อาการ</th><th>สาเหตุ / ทำไง</th></tr></thead>
+    <tbody>
+      <tr><td class="wrap"><code>Port 4200 is already in use</code></td><td class="wrap">มี server เปิดอยู่แล้ว ใช้ตัวนั้นได้เลย หรือปิดหน้าต่าง server เก่าก่อน</td></tr>
+      <tr><td class="wrap">ขึ้น <code>Starting temporary server</code> และไม่โผล่ในเว็บ</td><td class="wrap">ยังไม่ได้ตั้ง <code>PREFECT_API_URL</code> (ขั้นที่ 1 ของ <a href="#start">เริ่มใช้ครั้งแรก</a>)</td></tr>
+      <tr><td class="wrap">เมนู Deployments ว่าง</td><td class="wrap">หน้าต่าง serve ไม่ได้เปิด → <code>python flows.py serve</code></td></tr>
+      <tr><td class="wrap">รอบขึ้น <span class="st s-late">Late</span></td><td class="wrap">ถึงเวลาแล้ว serve ไม่ได้เปิด · เปิดแล้วจะรันต่อเอง</td></tr>
+      <tr><td class="wrap">log มี <code>08S01</code> / <code>Communication link failure</code></td><td class="wrap">เน็ตไปเครื่อง 250 หลุด · clean ต่อใหม่เองแล้ว ขั้นอื่นลองใหม่เอง 2 ครั้ง · ถ้ายังล้ม เช็กเน็ต แล้ว Retry</td></tr>
+      <tr><td class="wrap"><code>มี pipeline อีกชุดรันอยู่</code></td><td class="wrap">มีรอบอื่นถือล็อกอยู่ (Task Scheduler หรือรันมือ) · รอให้จบก่อน</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>คู่มือนี้อธิบายไฟล์ใน <code>D:\SSOT_TEST\02_code\orchestration\</code> (flows.py · start_server.bat · start_serve.bat · setup_autostart.ps1 · README.md) · Prefect 3.9 · ปรับปรุง 2 ธ.ค. 2026</footer>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.term').forEach(function (t) {
+  var btn = t.querySelector('.copy');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = t.querySelector('pre').innerText;
+    var done = function () { btn.textContent = 'คัดลอกแล้ว'; setTimeout(function () { btn.textContent = 'คัดลอก'; }, 1600); };
+    var fallback = function () {
+      var r = document.createRange(); r.selectNodeContents(t.querySelector('pre'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'กด Ctrl+C';
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+});
+</script>
