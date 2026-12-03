@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* layout: คู่มือ 2 คอลัมน์ · สารบัญติดซ้าย (มือถือเป็นแถบบน) · คำสั่งอยู่ในกล่อง terminal มีปุ่มคัดลอก · ป้ายสถานะสีเดียวกับในเว็บ Prefect */
+/* คู่มือ 2 คอลัมน์ · ภาค 1 สำหรับทุกคน (ไม่มีโค้ด) · ภาค 2 สำหรับคนดูแลระบบ · ป้ายสถานะสีเดียวกับในเว็บ Prefect */
 :root {
   --bg: #F2F4F8; --surface: #FFFFFF; --ink: #141B2D; --muted: #5A6377; --faint: #8A93A6; --line: #DCE1EA;
   --accent: #2B48C9; --accent-soft: #E7ECFF;
@@ -32,81 +32,95 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.7; }
-.page { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 36px 80px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.8; }
+.page { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 36px 80px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
 @media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
-h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.25; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; line-height: 1.3; text-wrap: balance; }
 h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 700; }
-h2 { font-size: 25px; font-weight: 700; }
-h3 { font-size: 17.5px; font-weight: 600; }
-p { margin: 0; max-width: 72ch; }
+h2 { font-size: 26px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
 a { color: var(--accent); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-code { font-family: var(--f-mono); font-size: 0.87em; background: var(--accent-soft); color: var(--ink); border-radius: 4px; padding: 0 5px; overflow-wrap: anywhere; }
+code { font-family: var(--f-mono); font-size: 0.86em; background: var(--accent-soft); color: var(--ink); border-radius: 4px; padding: 0 5px; overflow-wrap: anywhere; }
 .muted { color: var(--muted); }
+b { font-weight: 600; }
 
 /* สารบัญ */
 aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; display: grid; gap: 10px; max-height: calc(100vh - 48px); overflow-y: auto; }
 aside .label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
 aside nav { display: grid; gap: 1px; border-left: 2px solid var(--line); }
-aside nav a { color: var(--muted); text-decoration: none; padding: 3px 0 3px 14px; margin-left: -2px; border-left: 2px solid transparent; font-size: 14px; }
+aside nav a { color: var(--muted); text-decoration: none; padding: 3px 0 3px 14px; margin-left: -2px; border-left: 2px solid transparent; font-size: 14px; line-height: 1.5; }
 aside nav a:hover { color: var(--ink); border-left-color: var(--accent); }
-aside nav .grp { font-size: 11.5px; color: var(--faint); padding: 10px 0 2px 14px; letter-spacing: 0.05em; }
+aside nav .grp { font-size: 12px; font-weight: 600; color: var(--accent); padding: 12px 0 3px 14px; }
 @media (max-width: 860px) {
   aside { position: static; max-height: none; }
   aside nav { display: flex; flex-wrap: wrap; gap: 6px; border: 0; }
   aside nav a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; margin: 0; background: var(--surface); }
-  aside nav .grp { display: none; }
+  aside nav .grp { width: 100%; padding: 8px 0 0; }
 }
 
-main { display: grid; gap: 64px; min-width: 0; }
-section { display: grid; gap: 20px; scroll-margin-top: 20px; min-width: 0; }
+main { display: grid; gap: 60px; min-width: 0; }
+section { display: grid; gap: 18px; scroll-margin-top: 20px; min-width: 0; }
 .lede { display: grid; gap: 14px; }
 .lede .eyebrow { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
-.lede p { font-size: 17px; color: var(--muted); }
+.lede p { font-size: 17.5px; color: var(--muted); }
 .head { display: grid; gap: 6px; }
+.head p { color: var(--muted); }
+.part { border-top: 2px solid var(--ink); padding-top: 14px; display: grid; gap: 6px; }
+.part span { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); }
+.part h2 { font-size: 30px; }
 
-/* แผนภาพระบบ: ชั้นบนลงล่าง */
-.sys { display: grid; gap: 10px; }
+/* เปรียบเทียบ */
+.compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .compare { grid-template-columns: minmax(0, 1fr); } }
+.cmp { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.cmp .who { font-size: 13px; color: var(--accent); font-weight: 600; }
+.cmp b { font-family: var(--f-display); font-size: 17px; }
+.cmp p { font-size: 15px; color: var(--muted); }
+
+/* แผนภาพระบบ */
+.sys { display: grid; gap: 8px; }
 .layer { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: stretch; }
-.layer > .lab { font-family: var(--f-display); font-weight: 600; font-size: 14px; color: var(--muted); padding-top: 12px; }
-.layer > .lab small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 12.5px; color: var(--faint); }
-.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; display: grid; gap: 3px; align-content: start; min-width: 0; }
+.layer > .lab { font-family: var(--f-display); font-weight: 600; font-size: 14.5px; color: var(--muted); padding-top: 12px; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; min-width: 0; }
 .box .k { font-family: var(--f-mono); font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }
-.box b { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
-.box span { font-size: 13px; color: var(--muted); }
-.box.hi { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.box b { font-family: var(--f-display); font-size: 15.5px; }
+.box span { font-size: 14px; color: var(--muted); line-height: 1.6; }
 .down { text-align: center; color: var(--faint); font-size: 13px; line-height: 1; }
 @media (max-width: 700px) { .layer { grid-template-columns: minmax(0, 1fr); gap: 6px; } .layer > .lab { padding-top: 0; } }
 
-/* ไทม์ไลน์ 1 คืน */
-.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+/* ไทม์ไลน์ */
+.tl { list-style: none; margin: 0; padding: 0; display: grid; }
 .tl li { display: grid; grid-template-columns: 74px 18px minmax(0, 1fr); gap: 0 12px; }
-.tl .t { font-family: var(--f-mono); font-size: 14px; color: var(--accent); text-align: right; padding-top: 1px; }
+.tl .t { font-family: var(--f-mono); font-size: 14px; color: var(--accent); text-align: right; padding-top: 2px; }
 .tl .rail { position: relative; }
 .tl .rail::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--line); }
-.tl .rail::after { content: ""; position: absolute; left: 3px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
-.tl li:first-child .rail::before { top: 9px; }
-.tl li:last-child .rail::before { bottom: auto; height: 9px; }
-.tl .d { padding-bottom: 18px; display: grid; gap: 4px; min-width: 0; }
-.tl .d b { font-family: var(--f-display); font-weight: 600; }
-.tl .d span { color: var(--muted); font-size: 14.5px; }
+.tl .rail::after { content: ""; position: absolute; left: 3px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
+.tl li:first-child .rail::before { top: 11px; }
+.tl li:last-child .rail::before { bottom: auto; height: 11px; }
+.tl .d { padding-bottom: 20px; display: grid; gap: 4px; min-width: 0; }
+.tl .d b { font-family: var(--f-display); }
+.tl .d span { color: var(--muted); font-size: 15px; }
 
 /* ตาราง */
 .tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
-th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
-thead th { border-top: 0; font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; background: var(--bg); white-space: nowrap; }
-td:first-child { white-space: nowrap; }
-td.wrap, th.wrap { white-space: normal; }
-tr.sub td { background: var(--bg); font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; padding-block: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.65; }
+thead th { border-top: 0; font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); white-space: nowrap; }
+td.nw { white-space: nowrap; }
+tr.sub td { background: var(--bg); font-size: 13px; color: var(--muted); font-weight: 600; padding-block: 7px; }
 
 /* ขั้นตอน */
-ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: s; }
-ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; }
-ol.steps > li::before { content: counter(s); grid-row: span 3; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--surface); font-family: var(--f-display); font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; counter-reset: s; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px 14px; }
+ol.steps > li::before { content: counter(s); grid-row: span 6; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--surface); font-family: var(--f-display); font-weight: 700; display: grid; place-items: center; font-size: 15px; }
 ol.steps > li > * { min-width: 0; }
+.see { font-size: 14.5px; color: var(--ok); }
+.see::before { content: "จะเห็น: "; font-weight: 600; }
+.why { font-size: 14.5px; color: var(--muted); }
+.why::before { content: "ทำไม: "; font-weight: 600; color: var(--ink); }
 .done { display: inline-block; font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 0 9px; margin-left: 6px; vertical-align: 2px; }
 .todo { display: inline-block; font-size: 12px; font-weight: 600; color: var(--late); background: var(--late-soft); border-radius: 999px; padding: 0 9px; margin-left: 6px; vertical-align: 2px; }
 
@@ -120,7 +134,7 @@ ol.steps > li > * { min-width: 0; }
 .copy:hover { border-color: var(--term-fg); }
 
 /* ป้ายสถานะ */
-.st { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 11px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.st { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 1px 11px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .s-ok { color: var(--ok); background: var(--ok-soft); }
 .s-bad { color: var(--bad); background: var(--bad-soft); }
@@ -128,16 +142,19 @@ ol.steps > li > * { min-width: 0; }
 .s-late { color: var(--late); background: var(--late-soft); }
 .s-idle { color: var(--idle); background: var(--idle-soft); }
 
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
-ul.ticks { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card p { font-size: 15px; }
+ul.ticks { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .tip { border-left: 3px solid var(--late); background: var(--late-soft); border-radius: 0 8px 8px 0; padding: 12px 16px; display: grid; gap: 4px; }
-.tip b { font-weight: 600; }
 .note { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; padding: 12px 16px; display: grid; gap: 4px; }
-.tree { font-family: var(--f-mono); font-size: 13.5px; line-height: 1.8; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
+.tree { font-family: var(--f-mono); font-size: 13.5px; line-height: 1.85; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
 .tree .c { color: var(--faint); }
 .tree .f { color: var(--accent); }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-family: var(--f-display); font-weight: 600; }
+details[open] summary { margin-bottom: 10px; }
 footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
 
@@ -145,531 +162,423 @@ footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line)
 <aside>
   <span class="label">สารบัญ</span>
   <nav aria-label="สารบัญ">
-    <span class="grp">เข้าใจระบบ</span>
-    <a href="#what">ภาพรวมทั้งระบบ</a>
-    <a href="#night">หนึ่งคืนทำงานยังไง</a>
-    <a href="#words">คำศัพท์</a>
-    <span class="grp">เรียนจากศูนย์</span>
-    <a href="#scratch">สร้างเองตั้งแต่ต้น</a>
+    <span class="grp">ภาค 1 · สำหรับทุกคน</span>
+    <a href="#what">Prefect คืออะไร</a>
+    <a href="#night">ทุกคืนเกิดอะไรขึ้น</a>
+    <a href="#words">คำที่จะเจอ</a>
+    <a href="#morning">ทุกเช้าต้องทำอะไร</a>
+    <a href="#web">ดูในหน้าเว็บ</a>
+    <a href="#trouble">เมื่อมีปัญหา</a>
+    <a href="#start">เปิดเครื่องใหม่</a>
+    <span class="grp">ภาค 2 · สำหรับคนดูแลระบบ</span>
+    <a href="#parts">ระบบประกอบด้วยอะไร</a>
+    <a href="#files">ไฟล์อยู่ที่ไหน</a>
+    <a href="#config">ค่าตั้ง</a>
+    <a href="#recipes">แก้ไขที่ทำบ่อย</a>
+    <a href="#alerts">กติกาแจ้งเตือน</a>
     <a href="#menus">เมนูทั้ง 10 ตัว</a>
-    <span class="grp">ใช้งาน</span>
-    <a href="#start">เปิดระบบ</a>
-    <a href="#web">ใช้หน้าเว็บ</a>
-    <a href="#mail">อีเมลผลการรัน</a>
-    <a href="#alerts">แจ้งเตือนอัตโนมัติ</a>
-    <a href="#cli">คำสั่งทั้งหมด</a>
-    <span class="grp">ไฟล์และค่าตั้ง</span>
-    <a href="#files">ไฟล์ทั้งหมด</a>
-    <a href="#config">ค่าตั้ง (config)</a>
-    <a href="#git">โค้ดอยู่ใน git</a>
-    <span class="grp">แก้ไข</span>
-    <a href="#add">เพิ่ม / แก้งาน</a>
-    <a href="#func">ฟังก์ชันทั้งหมด</a>
-    <a href="#auto">เปิดเองตอน login</a>
-    <a href="#fix">แก้ปัญหา</a>
+    <a href="#cli">คำสั่ง</a>
+    <a href="#scratch">สร้างเองตั้งแต่ศูนย์</a>
+    <a href="#git">โค้ดกับ git</a>
+    <a href="#access">ให้คนอื่นเข้าดู</a>
+    <a href="#fix">ตารางแก้ปัญหา</a>
   </nav>
 </aside>
 
 <main>
 <header class="lede">
-  <span class="eyebrow">SSOT · CRM · UFUND · Prefect 3.9</span>
-  <h1>คู่มือระบบรันงานกลางคืนของ SSOT</h1>
-  <p>Prefect เป็นตัวคุมที่สั่งสคริปต์เดิมให้รันตามลำดับและตามเวลา เก็บผลกับ log ทุกบรรทัดไว้ดูในหน้าเว็บ ส่งอีเมลสรุปทุกรอบ และส่งอีเมลเตือนเองเมื่อมีเรื่องผิดปกติ สคริปต์เดิมไม่ได้เปลี่ยน ยังรันมือได้ทุกตัว</p>
-  <p class="muted" style="font-size:14px">โค้ดอยู่ที่ <code>D:\SSOT_TEST\02_code\orchestration\</code> (ตัวจริงอยู่ใน git: <code>C:\Projects\my-first-project\SSOT_TEST\…</code>) · หน้าเว็บ <code>http://127.0.0.1:4200</code></p>
+  <span class="eyebrow">SSOT · ข้อมูลลูกค้า CRM และ UFUND</span>
+  <h1>คู่มือ Prefect ฉบับอ่านง่าย</h1>
+  <p>ทุกคืนระบบ SSOT ต้องดึงข้อมูลลูกค้าจากหลายระบบมาจัดให้เป็นระเบียบ งานนี้มีหลายขั้นและต้องทำตามลำดับ Prefect คือโปรแกรมที่คอยสั่งงานพวกนี้ให้ทำตามเวลา จดบันทึกว่าแต่ละขั้นผ่านหรือไม่ แล้วส่งอีเมลบอกผลให้เราทุกเช้า</p>
+  <p class="muted" style="font-size:15px">ภาค 1 อ่านได้ทุกคน ไม่ต้องรู้เรื่องโปรแกรม ภาค 2 สำหรับคนที่ต้องแก้ไขหรือดูแลระบบ</p>
 </header>
 
-<!-- ───────────────────────────── ภาพรวม ───────────────────────────── -->
+<!-- ═══════════════════════════ ภาค 1 ═══════════════════════════ -->
+<div class="part"><span>ภาค 1</span><h2>สำหรับทุกคน</h2></div>
+
 <section id="what">
-  <div class="head"><h2>ภาพรวมทั้งระบบ</h2><p class="muted">อ่านจากบนลงล่าง: เปิดเครื่อง → Prefect รอเวลา → ถึงเวลาสั่งสคริปต์ → ข้อมูลไหลเข้าเครื่อง 250 → อีเมลบอกผล</p></div>
+  <div class="head"><h2>Prefect คืออะไร</h2></div>
+  <p>ลองนึกถึง<b>พนักงานกะดึก</b>ที่เราจ้างไว้หนึ่งคน เขามีรายการงานที่ต้องทำทุกคืน (เช่น ตีหนึ่งให้ดึงข้อมูล CRM ตีสองให้ดึงข้อมูล UFUND) เขาทำตามลำดับทีละขั้น จดลงสมุดว่าแต่ละขั้นเริ่มกี่โมง จบกี่โมง สำเร็จหรือไม่ ถ้าขั้นไหนล้มเพราะเน็ตหลุดก็ลองใหม่ให้อีกสองครั้ง พอเสร็จก็ส่งอีเมลรายงานให้เรา และถ้ามีอะไรผิดปกติก็ส่งอีเมลเตือนทันที</p>
+  <p>Prefect ทำหน้าที่แบบนั้นทุกอย่าง โดยที่ตัวงานจริง (โปรแกรมดึงข้อมูลที่ทีมเขียนไว้) ยังเป็นของเดิม Prefect แค่เป็นคนสั่งและคนจดบันทึก</p>
+  <div class="compare">
+    <div class="cmp"><span class="who">ก่อนมี Prefect</span><b>ตั้งเวลาด้วย Windows</b><p>เครื่องรันงานตามเวลาได้ แต่ถ้างานล้ม ไม่มีใครรู้ ต้องเปิดไฟล์บันทึกเองทีละไฟล์ เคยเกิดขึ้นจริงเมื่อ 25–26 พ.ย. ที่เครื่องเข้าโหมดพักแล้วงานไม่ได้รันสองคืนติด</p></div>
+    <div class="cmp"><span class="who">ตอนนี้</span><b>Prefect คุมงาน</b><p>มีหน้าเว็บให้ดูว่าเมื่อคืนผ่านไหม ทุกขั้นมีบันทึกละเอียด ล้มแล้วลองใหม่เอง มีอีเมลสรุปทุกคืน และมีอีเมลเตือนเมื่อผิดปกติ</p></div>
+    <div class="cmp"><span class="who">สิ่งที่ไม่เปลี่ยน</span><b>โปรแกรมดึงข้อมูลเดิม</b><p>โปรแกรมทุกตัวยังเหมือนเดิม และยังสั่งรันด้วยมือได้เหมือนเดิม Prefect ไม่ได้แก้ข้อมูลหรือแก้โปรแกรมใดๆ</p></div>
+  </div>
+</section>
+
+<section id="night">
+  <div class="head"><h2>ทุกคืนเกิดอะไรขึ้น</h2><p>ตัวอย่างคืนปกติ คืนวันที่ 2 ต่อ 3 ธ.ค. 2026 ส่วน CRM ใช้เวลาประมาณ 1 ชั่วโมง</p></div>
+  <ol class="tl">
+    <li><span class="t">ก่อนนอน</span><span class="rail"></span><div class="d"><b>เครื่องต้องเปิดอยู่ และ Prefect ต้องเปิดอยู่</b><span>Prefect ทำงานอยู่ในเครื่องคอมพิวเตอร์เครื่องนี้ ถ้าปิดเครื่อง หรือปิดหน้าต่าง Prefect งานคืนนั้นจะไม่เกิดขึ้น และไม่มีใครส่งเตือนได้</span></div></li>
+    <li><span class="t">01:00</span><span class="rail"></span><div class="d"><b>เริ่มงาน CRM</b><span>ก่อนเริ่ม Prefect จะ "จองคิว" กับเครื่องฐานข้อมูลก่อน เพื่อไม่ให้มีงานแบบเดียวกันสองชุดรันซ้อนกัน ถ้ามีคนรันค้างอยู่ คืนนั้นจะข้ามไปและส่งอีเมลบอก</span></div></li>
+    <li><span class="t">01:00</span><span class="rail"></span><div class="d"><b>ขั้นที่ 1 ดึงข้อมูล (bronze)</b><span>คัดลอกข้อมูลลูกค้าใหม่และที่มีการแก้ไขจากระบบ CRM มาเก็บที่เครื่องฐานข้อมูลของเรา (เครื่อง 250) ถ้าตารางไหนดึงไม่ได้ ตารางอื่นยังทำต่อ</span></div></li>
+    <li><span class="t">~01:03</span><span class="rail"></span><div class="d"><b>ขั้นที่ 2 ถึง 5 จัดข้อมูล</b><span>ทำความสะอาดข้อมูล (ชื่อ เบอร์โทร เลขบัตร) แล้วจับคู่ว่าใครเป็นคนเดียวกัน สุดท้ายทำตารางรายชื่อลูกค้าหลักและตารางจับคู่ให้ทีมการตลาด ถ้าขั้นไหนล้ม Prefect รอสองนาทีแล้วลองใหม่ ลองได้สองครั้ง ถ้ายังล้มจะหยุด</span></div></li>
+    <li><span class="t">~02:02</span><span class="rail"></span><div class="d"><b>ส่งอีเมลสรุปผล CRM</b><span>ส่งทุกคืน ไม่ว่าผลจะสำเร็จหรือล้ม เพื่อให้รู้เสมอว่าเมื่อคืนเกิดอะไรขึ้น</span></div></li>
+    <li><span class="t">02:00</span><span class="rail"></span><div class="d"><b>เริ่มงาน UFUND</b><span>ดึงข้อมูลสินเชื่อจากระบบ K2 มี 3 ชุดที่แยกกัน ชุดไหนล้ม ชุดอื่นยังทำต่อ ถ้ามีชุดล้มจะมีอีเมลเตือน</span></div></li>
+    <li><span class="t">ทั้งคืน</span><span class="rail"></span><div class="d"><b>มีคนเฝ้า</b><span>ถ้างานตายกลางทาง หรือรันนานผิดปกติเกิน 3 ชั่วโมง หรือเลยเวลาไปครึ่งชั่วโมงแล้วยังไม่เริ่ม Prefect จะส่งอีเมลเตือน</span></div></li>
+    <li><span class="t">เช้า</span><span class="rail"></span><div class="d"><b>เราเปิดอีเมลดูผล</b><span>ดูหัวข้อ <a href="#morning">ทุกเช้าต้องทำอะไร</a></span></div></li>
+  </ol>
+</section>
+
+<section id="words">
+  <div class="head"><h2>คำที่จะเจอ</h2><p>คำภาษาอังกฤษในหน้าเว็บ Prefect ที่ควรรู้ เทียบกับเรื่องใกล้ตัว</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>คำ</th><th>แปลว่า</th><th>เทียบกับ</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><b>Flow</b></td><td>งานหนึ่งชุด ที่มีหลายขั้นต่อกัน เช่น งาน CRM หรืองาน UFUND</td><td>สูตรอาหารหนึ่งเมนู</td></tr>
+      <tr><td class="nw"><b>Task</b></td><td>ขั้นหนึ่งขั้นในงาน เช่น ขั้นดึงข้อมูล ขั้นทำความสะอาด</td><td>แต่ละขั้นในสูตร (หั่น ผัด ปรุง)</td></tr>
+      <tr><td class="nw"><b>Deployment</b></td><td>งานที่ถูกตั้งเวลาไว้แล้ว พร้อมค่าตั้งต้น</td><td>ตารางเวรว่าเมนูนี้ทำทุกวันกี่โมง</td></tr>
+      <tr><td class="nw"><b>Run</b> หรือ <b>Flow run</b></td><td>การทำงานหนึ่งครั้ง Prefect ตั้งชื่อเล่นให้แบบสุ่ม เช่น <code>hysterical-weasel</code></td><td>การทำอาหารจานนั้นหนึ่งครั้ง</td></tr>
+      <tr><td class="nw"><b>Log</b></td><td>บันทึกทุกบรรทัดที่โปรแกรมพิมพ์ออกมาระหว่างทำงาน ใช้หาสาเหตุเวลาล้ม</td><td>สมุดจดของพนักงานกะดึก</td></tr>
+      <tr><td class="nw"><b>Server</b></td><td>ส่วนของ Prefect ที่เก็บบันทึกทั้งหมดและแสดงหน้าเว็บ</td><td>สำนักงานที่เก็บสมุด</td></tr>
+      <tr><td class="nw"><b>Serve</b></td><td>ส่วนของ Prefect ที่คอยดูนาฬิกา ถึงเวลาก็สั่งงาน</td><td>นาฬิกาปลุกของพนักงาน</td></tr>
+      <tr><td class="nw"><b>Automation</b></td><td>กติกาว่า "ถ้าเกิดเรื่องนี้ ให้ทำสิ่งนั้น" เช่น ถ้างานล้ม ให้ส่งอีเมลเตือน</td><td>ข้อตกลงว่า "ถ้ามีปัญหา โทรหาหัวหน้า"</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="morning">
+  <div class="head"><h2>ทุกเช้าต้องทำอะไร</h2><p>ใช้เวลาไม่ถึงหนึ่งนาที แค่เปิดอีเมล</p></div>
+  <p>ทุกเช้าจะมีอีเมลหัวข้อขึ้นต้นด้วย <code>[Data Ingestion] CRM</code> ตามด้วยผล ดูแค่สัญลักษณ์ในหัวข้อก็พอ</p>
+  <div class="tbl"><table>
+    <thead><tr><th>หัวข้ออีเมล</th><th>แปลว่า</th><th>ต้องทำอะไร</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">✅ <b>Success</b></td><td>ทุกขั้นผ่านหมด ข้อมูลเมื่อคืนพร้อมใช้</td><td>ไม่ต้องทำอะไร</td></tr>
+      <tr><td class="nw">⚠️ <b>Partial success</b></td><td>ดึงข้อมูลได้ไม่ครบบางตาราง แต่ขั้นอื่นทำต่อด้วยข้อมูลที่มีแล้ว คืนถัดไปจะดึงส่วนที่ขาดเอง</td><td>อ่านกล่องสีแดงในอีเมลว่าตารางไหนล้ม ถ้าเป็นเรื่องเน็ต รอคืนถัดไปได้</td></tr>
+      <tr><td class="nw">❌ <b>Failed</b></td><td>มีขั้นที่ล้มจนต้องหยุด ข้อมูลเมื่อคืนยังไม่ครบ</td><td>อ่านข้อความสีแดงในอีเมล แล้วดู <a href="#trouble">เมื่อมีปัญหา</a> หรือแจ้งคนดูแลระบบ</td></tr>
+      <tr><td class="nw">⏭️ <b>Skipped</b></td><td>คืนนั้นไม่ได้รัน เพราะมีงานแบบเดียวกันรันค้างอยู่</td><td>เช็กว่ามีใครรันงานด้วยมือค้างไว้หรือเปล่า</td></tr>
+      <tr><td class="nw">⚠️ <b>ALERT</b></td><td>อีเมลเตือน เช่น งานตายกลางทาง ค้างนานผิดปกติ หรือไม่ได้เริ่มเลย</td><td>อีเมลจะบอกเองว่าแปลว่าอะไรและต้องทำอะไร</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>ถ้าเช้านี้ไม่มีอีเมลเลย</b><span>แปลว่ามีอะไรผิดปกติตั้งแต่ต้น ส่วนใหญ่คือเครื่องถูกปิด เครื่องเข้าโหมดพัก หรือหน้าต่าง Prefect ถูกปิดไป ให้แจ้งคนดูแลระบบ หรือดู <a href="#start">เปิดเครื่องใหม่</a></span></div>
+  <p>ในอีเมลมีแต่สถานะและตัวเลข ไม่มีชื่อหรือข้อมูลของลูกค้า และมีลิงก์ "Full log" ให้กดไปดูรายละเอียดในหน้าเว็บ</p>
+</section>
+
+<section id="web">
+  <div class="head"><h2>ดูในหน้าเว็บ</h2><p>หน้าเว็บของ Prefect ใช้ดูรายละเอียดมากกว่าในอีเมล เช่น บันทึกทุกบรรทัด หรือสั่งให้งานรันใหม่</p></div>
+  <ol class="steps">
+    <li><h3>เปิดหน้าเว็บ</h3><p>บนเครื่องที่รัน Prefect เปิดเบราว์เซอร์แล้วพิมพ์ <code>http://127.0.0.1:4200</code> ถ้าเปิดจากเครื่องอื่นในออฟฟิศ ให้ใช้ลิงก์ที่คนดูแลระบบให้ (ดู <a href="#access">ให้คนอื่นเข้าดู</a>)</p>
+      <p class="see">หน้าต่างขอชื่อผู้ใช้และรหัสผ่าน ใส่ชื่อผู้ใช้ <code>admin</code> และรหัสผ่านที่ได้รับมา</p></li>
+    <li><h3>ดูว่าเมื่อคืนผ่านไหม</h3><p>กดเมนู <b>Runs</b> ทางซ้าย จะเห็นรายการการทำงานทุกครั้ง อันล่าสุดอยู่บนสุด ดูสีของป้ายท้ายแถว</p>
+      <ul class="ticks">
+        <li><span class="st s-ok">Completed</span> ผ่านครบ</li>
+        <li><span class="st s-bad">Failed</span> ล้ม ต้องเข้าไปดูว่าขั้นไหน</li>
+        <li><span class="st s-bad">Crashed</span> โปรแกรมหยุดกลางทาง เช่น เครื่องดับหรือหน้าต่างถูกปิด</li>
+        <li><span class="st s-run">Running</span> กำลังทำอยู่</li>
+        <li><span class="st s-late">Late</span> เลยเวลาแล้วแต่ยังไม่เริ่ม มักเพราะหน้าต่าง Prefect ถูกปิด</li>
+        <li><span class="st s-idle">Scheduled</span> รอถึงเวลา</li>
+      </ul></li>
+    <li><h3>ดูว่าล้มที่ขั้นไหน และเพราะอะไร</h3><p>กดที่ชื่อของรอบที่เป็นสีแดง แล้วกดแท็บ <b>Task Runs</b> จะเห็นทุกขั้นเรียงกัน ขั้นที่ล้มจะเป็นสีแดง กดเข้าไปที่ขั้นนั้น แล้วดูแท็บ <b>Logs</b> บรรทัดท้ายๆ คือข้อความ error ที่บอกสาเหตุ</p>
+      <p class="see">ข้อความ error เช่น "Login timeout expired" หมายถึงต่อเครื่องฐานข้อมูลไม่ได้</p></li>
+    <li><h3>ดูว่าคืนนี้จะรันอะไร</h3><p>ในเมนู <b>Runs</b> กดแท็บ <b>Upcoming</b> จะเห็นงานที่รอเวลา เช่น CRM ตีหนึ่ง และ UFUND ตีสอง</p></li>
+  </ol>
+</section>
+
+<section id="trouble">
+  <div class="head"><h2>เมื่อมีปัญหา</h2><p>ปัญหาที่เจอบ่อย และทางแก้แบบเข้าใจง่าย สำหรับรายการละเอียดดู <a href="#fix">ตารางแก้ปัญหา</a></p></div>
+  <div class="two">
+    <div class="card"><h3>เน็ตหลุดระหว่างทำงาน</h3><p>ในบันทึกมีคำว่า <code>Communication link failure</code> หรือ <code>08S01</code> เกิดบ่อยเมื่อเครื่องต่อ Wi-Fi Prefect ลองใหม่ให้เองสองครั้งแล้ว ถ้ายังล้ม ให้เช็กเน็ต แล้วสั่งรันใหม่ (ดู <a href="#recipes">สั่งรันใหม่</a>) หรือรอคืนถัดไป</p></div>
+    <div class="card"><h3>ต่อฐานข้อมูลไม่ได้เลย</h3><p>ในบันทึกมีคำว่า <code>Login timeout expired</code> แปลว่าเครื่องฐานข้อมูลปลายทางปิดอยู่ หรือเครือข่ายไม่ยอมให้ต่อ เราแก้เองไม่ได้ ต้องแจ้งเจ้าของเครื่องนั้น เช่น ระบบ K2 ที่ต่อไม่ได้ตั้งแต่ 3 ธ.ค.</p></div>
+    <div class="card"><h3>ไม่มีอีเมลเลย</h3><p>เครื่องอาจถูกปิด หรือหน้าต่าง Prefect ถูกปิด ให้เปิดหน้าเว็บดูเมนู Runs ถ้าไม่มีรอบเมื่อคืนเลย ให้ทำตาม <a href="#start">เปิดเครื่องใหม่</a> ถ้ามีรอบและผ่าน แต่ไม่มีอีเมล ให้ดูกล่อง Outbox ของ Outlook</p></div>
+    <div class="card"><h3>งานรันซ้ำสองรอบ</h3><p>เกิดจากการเปิด Prefect ซ้อนกันสองชุด (มีหน้าต่าง Prefect มากกว่า 2 บาน) ให้ปิดหน้าต่าง Prefect ทุกบาน แล้วเปิดใหม่อย่างละครั้ง ตาม <a href="#start">เปิดเครื่องใหม่</a></p></div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="head"><h2>เปิดเครื่องใหม่ (เปิด Prefect)</h2><p>ทุกครั้งที่รีสตาร์ตเครื่อง ต้องเปิด Prefect ใหม่ เพราะยังไม่ได้ตั้งให้เปิดเอง ทำตามนี้</p></div>
+  <ol class="steps">
+    <li><h3>เปิดส่วนที่เก็บบันทึกและหน้าเว็บ</h3><p>เปิดโฟลเดอร์ <code>D:\SSOT_TEST\02_code\orchestration</code> แล้วดับเบิลคลิกไฟล์ <code>start_server.bat</code></p>
+      <p class="see">หน้าต่างสีดำชื่อ "Prefect server" ขึ้นมา รอประมาณ 20 วินาทีจนมีข้อความว่าพร้อมใช้งาน อย่าปิดหน้าต่างนี้</p></li>
+    <li><h3>เปิดส่วนที่คอยดูเวลา</h3><p>ในโฟลเดอร์เดียวกัน ดับเบิลคลิก <code>start_serve.bat</code></p>
+      <p class="see">หน้าต่างที่สองชื่อ "Prefect serve" ขึ้นมา อย่าปิดหน้าต่างนี้เหมือนกัน</p>
+      <p class="why">ทั้งสองหน้าต่างคือตัว Prefect ถ้าปิดไป งานคืนนี้จะไม่รัน ย่อหน้าต่างลงไปได้ แต่อย่ากดกากบาท</p></li>
+    <li><h3>เช็กว่าพร้อม</h3><p>เปิดหน้าเว็บ <code>http://127.0.0.1:4200</code> กดเมนู <b>Deployments</b></p>
+      <p class="see">มีงาน 5 รายการ: <code>crm-0100</code> <code>ufund-0200</code> <code>crm-check</code> <code>ufund-quick</code> <code>alert-mail</code></p></li>
+  </ol>
+  <div class="tip"><b>เปิดอย่างละครั้งเท่านั้น</b><span>ถ้าดับเบิลคลิกซ้ำ จะได้ Prefect สองชุดและงานจะรันซ้ำ ถ้าไม่แน่ใจว่าเปิดไปแล้วหรือยัง ให้ปิดหน้าต่าง Prefect ทุกบาน แล้วเริ่มใหม่ตั้งแต่ขั้นที่ 1</span></div>
+  <div class="note"><b>ก่อนนอน</b><span>เครื่องต้องเปิดอยู่ ไม่เข้าโหมดพัก และ Outlook ต้องใช้งานได้ (เพราะใช้ส่งอีเมล) ถ้าเป็นโน้ตบุ๊ก ควรเสียบสายไฟ และถ้าเป็นไปได้ให้เสียบสายแลนแทน Wi-Fi</span></div>
+</section>
+
+<!-- ═══════════════════════════ ภาค 2 ═══════════════════════════ -->
+<div class="part"><span>ภาค 2</span><h2>สำหรับคนดูแลระบบ</h2></div>
+
+<section id="parts">
+  <div class="head"><h2>ระบบประกอบด้วยอะไร</h2><p>อ่านจากบนลงล่าง ข้อมูลและคำสั่งไหลตามลูกศร</p></div>
   <div class="sys">
-    <div class="layer"><div class="lab">1 · เปิดระบบ<small>หน้าต่าง 2 บาน เปิดค้าง</small></div>
+    <div class="layer"><div class="lab">Prefect<br><span class="muted" style="font-weight:400;font-size:13px">2 หน้าต่างที่เปิดค้าง</span></div>
       <div class="boxes">
-        <div class="box"><span class="k">start_server.bat</span><b>Prefect server</b><span>หน้าเว็บ :4200 + สมุดบันทึก (prefect.db) · ตั้งรหัส = มีหน้า login และเครื่องอื่นเข้าได้</span></div>
-        <div class="box"><span class="k">start_serve.bat → flows.py serve</span><b>ตัวรอเวลา</b><span>ลงทะเบียนงาน 5 ตัวแล้วนั่งรอ ถึงเวลาก็สั่งรัน · ปิดหน้าต่าง = ไม่มีอะไรรัน</span></div>
+        <div class="box"><span class="k">start_server.bat</span><b>Server</b><span>เก็บบันทึกทุกอย่างไว้ในไฟล์ฐานข้อมูล <code>prefect.db</code> และแสดงหน้าเว็บที่พอร์ต 4200</span></div>
+        <div class="box"><span class="k">start_serve.bat → flows.py serve</span><b>Serve</b><span>อ่านรายการงานจาก <code>flows.py</code> ไปลงทะเบียนกับ server แล้วคอยดูเวลา ถึงเวลาก็สั่งงาน</span></div>
       </div></div>
-    <div class="down">↓</div>
-    <div class="layer"><div class="lab">2 · งาน (flow)<small>อยู่ใน flows.py</small></div>
+    <div class="down">↓ สั่งงาน</div>
+    <div class="layer"><div class="lab">งาน 4 ชุด<br><span class="muted" style="font-weight:400;font-size:13px">เขียนไว้ใน flows.py</span></div>
       <div class="boxes">
-        <div class="box hi"><span class="k">crm-nightly · 01:00</span><b>CRM 5 ขั้น</b><span>bronze → clean → silver → gold → mapping</span></div>
-        <div class="box hi"><span class="k">ufund-nightly · 02:00</span><b>UFUND 3 ชุด</b><span>ปิดสัญญา · ใบสมัคร → Ufund_App · Ufund_Portfolio</span></div>
-        <div class="box"><span class="k">crm-check · กดเอง</span><b>เช็กสถานะ CRM</b><span>อ่านอย่างเดียว ใช้ลองระบบ</span></div>
-        <div class="box"><span class="k">pipeline-alert · Automations สั่ง</span><b>อีเมลเตือน</b><span>ไม่ตั้งเวลา ถูกเรียกเมื่อมีเรื่องผิดปกติ</span></div>
+        <div class="box"><span class="k">crm-nightly · ตี 1</span><b>CRM</b><span>5 ขั้น: ดึงข้อมูล ทำความสะอาด จัดกลุ่ม รวมลูกค้า ทำตารางจับคู่</span></div>
+        <div class="box"><span class="k">ufund-nightly · ตี 2</span><b>UFUND</b><span>3 ชุด: สัญญาที่ปิด ใบสมัคร และพอร์ตสินเชื่อ</span></div>
+        <div class="box"><span class="k">crm-check · กดเอง</span><b>เช็กสถานะ</b><span>อ่านอย่างเดียว ใช้ทดสอบว่าระบบต่อฐานข้อมูลได้</span></div>
+        <div class="box"><span class="k">pipeline-alert · ระบบเรียกเอง</span><b>ส่งอีเมลเตือน</b><span>ไม่มีตารางเวลา ถูกเรียกเมื่อกติกาแจ้งเตือนทำงาน</span></div>
       </div></div>
-    <div class="down">↓</div>
-    <div class="layer"><div class="lab">3 · ตัวทำงานจริง<small>สคริปต์เดิม</small></div>
+    <div class="down">↓ แต่ละขั้นเรียกโปรแกรมเดิม</div>
+    <div class="layer"><div class="lab">โปรแกรมเดิม</div>
       <div class="boxes">
-        <div class="box"><span class="k">02_code\bronze · silver · gold</span><b>สคริปต์ CRM</b><span>แต่ละขั้นคือ python 1 ไฟล์ · steps.py เปิดเป็นโปรแกรมแยกแล้วส่ง log ทุกบรรทัดเข้า Prefect</span></div>
-        <div class="box"><span class="k">migrate_oper_ufund\</span><b>สคริปต์ UFUND</b><span>elt_collection_closed · elt_ufund_app · elt_ufund_portfolio</span></div>
+        <div class="box"><span class="k">02_code\bronze · silver · gold</span><b>โปรแกรม CRM</b><span>แต่ละขั้นคือไฟล์ Python หนึ่งไฟล์ ที่สั่งรันเดี่ยวๆ ได้</span></div>
+        <div class="box"><span class="k">migrate_oper_ufund\</span><b>โปรแกรม UFUND</b><span>ไฟล์ Python สามชุด</span></div>
       </div></div>
-    <div class="down">↓</div>
-    <div class="layer"><div class="lab">4 · ข้อมูล<small>ต้นทาง → ปลายทาง</small></div>
+    <div class="down">↓ อ่าน / เขียนข้อมูล</div>
+    <div class="layer"><div class="lab">ฐานข้อมูล</div>
       <div class="boxes">
-        <div class="box"><span class="k">CRM (Aurora MySQL)</span><b>ต้นทาง CRM</b><span>อ่านอย่างเดียว · ครั้งละ ≤ 50,000 แถว</span></div>
-        <div class="box"><span class="k">K2 · ITOS (SQL Server)</span><b>ต้นทาง UFUND</b><span>อ่านอย่างเดียว</span></div>
-        <div class="box"><span class="k">เครื่อง 250</span><b>ปลายทาง</b><span>raw_crm · silver · gold · meta (ฐาน _db1_…) · Public-Zone.Operation (UFUND)</span></div>
+        <div class="box"><span class="k">ต้นทาง</span><b>CRM และ K2</b><span>อ่านอย่างเดียว ไม่เคยเขียนกลับ</span></div>
+        <div class="box"><span class="k">ปลายทาง</span><b>เครื่อง 250</b><span>ที่เก็บข้อมูล SSOT ทุกชั้น และตาราง UFUND</span></div>
       </div></div>
-    <div class="down">↓</div>
-    <div class="layer"><div class="lab">5 · บอกผล</div>
+    <div class="down">↓ บอกผล</div>
+    <div class="layer"><div class="lab">ผลลัพธ์</div>
       <div class="boxes">
-        <div class="box"><span class="k">steps.report_send · Outlook</span><b>อีเมลผล CRM</b><span>ทุกรอบ: สำเร็จ · บางส่วน · ล้ม · ข้าม</span></div>
-        <div class="box"><span class="k">automations.py · Outlook</span><b>อีเมลเตือน</b><span>crash · ค้าง &gt; 3 ชม. · ไม่เริ่ม 30 นาที · UFUND ล้ม</span></div>
-        <div class="box"><span class="k">http://…:4200</span><b>หน้าเว็บ</b><span>ดูทุกรอบ ทุกขั้น ทุกบรรทัด log · กดรันซ้ำ</span></div>
+        <div class="box"><span class="k">ผ่าน Outlook บนเครื่องนี้</span><b>อีเมลสรุป และอีเมลเตือน</b><span>ส่งในนามบัญชีบริษัทที่เปิด Outlook อยู่ ไม่ต้องเก็บรหัสผ่านอีเมล</span></div>
+        <div class="box"><span class="k">http://…:4200</span><b>หน้าเว็บ</b><span>ดูทุกรอบ ทุกขั้น และสั่งรันใหม่</span></div>
       </div></div>
   </div>
 </section>
 
-<!-- ───────────────────────────── 1 คืน ───────────────────────────── -->
-<section id="night">
-  <div class="head"><h2>หนึ่งคืนทำงานยังไง</h2><p class="muted">ตัวอย่างคืนปกติ (คืน 2→3 ธ.ค. 2026 CRM ใช้ 62 นาที)</p></div>
-  <ol class="tl">
-    <li><span class="t">ก่อนนอน</span><span class="rail"></span><div class="d"><b>เครื่องเปิด · login อยู่ · หน้าต่าง Prefect 2 บานเปิดค้าง · Outlook ใช้ได้</b><span>ปิดฝาโน้ตบุ๊กได้ถ้าตั้งไม่ให้ sleep · ถ้าเครื่องดับ Prefect ดับด้วย ไม่มีใครเตือน</span></div></li>
-    <li><span class="t">01:00</span><span class="rail"></span><div class="d"><b>serve เห็นถึงเวลา <code>crm-0100</code> → เริ่ม <code>crm-nightly</code></b><span>ขอล็อก <code>pipeline:ssot</code> บนเครื่อง 250 ก่อน ถ้ามีรอบอื่นถืออยู่ → ข้าม (Skipped) แล้วส่งอีเมลบอก</span></div></li>
-    <li><span class="t">01:00</span><span class="rail"></span><div class="d"><b>bronze</b><span>ดึง 7 ตาราง CRM → raw_crm · ตารางไหนล้ม ตารางอื่นทำต่อ และงานไปขั้นถัดไปด้วยข้อมูลที่มี (= Partial)</span></div></li>
-    <li><span class="t">~01:03</span><span class="rail"></span><div class="d"><b>clean → silver → gold → mapping</b><span>ขั้นไหนล้ม รอ 2 นาทีแล้วลองใหม่ สูงสุด 2 ครั้ง (เน็ตไป 250 หลุดบ่อย) · ยังล้ม = หยุดทั้งงาน</span></div></li>
-    <li><span class="t">~02:02</span><span class="rail"></span><div class="d"><b>ส่งอีเมลผล CRM</b><span>ส่งเสมอไม่ว่าผลเป็นอะไร (อยู่ใน <code>finally</code>) · ปล่อยล็อก</span></div></li>
-    <li><span class="t">02:00</span><span class="rail"></span><div class="d"><b><code>ufund-nightly</code></b><span>3 ชุดแยกกัน ชุดไหนล้มชุดอื่นทำต่อ · ตารางเดิมใน Public-Zone ไม่หายถ้าล้ม · ล้ม → Automations ส่งอีเมลเตือน</span></div></li>
-    <li><span class="t">ตลอดคืน</span><span class="rail"></span><div class="d"><b>Automations เฝ้าอยู่</b><span>crash กลางทาง · รันเกิน 3 ชม. · เลยเวลา 30 นาทียังไม่เริ่ม → สั่งงาน <code>alert-mail</code> ส่งอีเมลเตือน</span></div></li>
-    <li><span class="t">เช้า</span><span class="rail"></span><div class="d"><b>เปิดอีเมล <code>[Data Ingestion] CRM …</code></b><span>สีเขียว = จบ · ถ้าไม่ใช่ กดลิงก์ Full log ในอีเมลไปดูขั้นที่ล้ม</span></div></li>
-  </ol>
+<section id="files">
+  <div class="head"><h2>ไฟล์อยู่ที่ไหน</h2><p>มีไฟล์ของเราอยู่ที่เดียว คือโฟลเดอร์ <code>orchestration</code> ส่วนที่เหลือเป็นโปรแกรมเดิม และข้อมูลที่ Prefect สร้างเอง</p></div>
+<div class="tree"><span class="c">D:\SSOT_TEST  (เป็นทางลัดไปที่ C:\Projects\my-first-project\SSOT_TEST ซึ่งอยู่ใน git)</span>
+└─ 02_code\
+   ├─ <span class="f">orchestration\</span>              <span class="c">← ไฟล์ของ Prefect ทั้งหมดอยู่ที่นี่</span>
+   │  ├─ <span class="f">flows.py</span>                 <span class="c">รายการงาน ลำดับขั้น เวลา ผู้รับอีเมล  ← ไฟล์ที่แก้บ่อยที่สุด</span>
+   │  ├─ <span class="f">steps.py</span>                 <span class="c">เครื่องมือเบื้องหลัง: สั่งโปรแกรม ลองใหม่ จองคิว ทำและส่งอีเมล</span>
+   │  ├─ <span class="f">automations.py</span>           <span class="c">กติกาแจ้งเตือน 4 ข้อ</span>
+   │  ├─ start_server.bat         <span class="c">ดับเบิลคลิกเพื่อเปิด server</span>
+   │  ├─ start_serve.bat          <span class="c">ดับเบิลคลิกเพื่อเปิดส่วนที่ดูเวลา</span>
+   │  ├─ setup_autostart.ps1      <span class="c">ตั้งให้สองไฟล์ข้างบนเปิดเองเมื่อ login (ยังไม่ได้ใช้)</span>
+   │  ├─ README.md · prefect_guide.html   <span class="c">คู่มือ</span>
+   │  └─ assets\logocom7.png      <span class="c">โลโก้ในอีเมล</span>
+   ├─ bronze\  silver\  gold\     <span class="c">โปรแกรม CRM แต่ละขั้น</span>
+└─ migrate_oper_ufund\            <span class="c">โปรแกรม UFUND</span>
 
+<span class="c">C:\Users\&lt;ผู้ใช้&gt;\.prefect\        ← Prefect สร้างเอง ไม่อยู่ใน git ห้ามลบ</span>
+├─ prefect.db                     <span class="c">บันทึกทั้งหมด: งาน ตารางเวลา ประวัติ log กติกาเตือน</span>
+└─ profiles.toml                  <span class="c">บอกว่า server อยู่ที่ไหน</span></div>
+</section>
+
+<section id="config">
+  <div class="head"><h2>ค่าตั้ง</h2><p>ค่าตั้งมีสองแบบ แบบแรกเก็บในเครื่อง (environment variable) ใช้กับรหัสผ่าน เพื่อไม่ให้รหัสไปอยู่ในไฟล์หรือ git แบบที่สองเขียนในโค้ด ใช้กับค่าที่ไม่ลับ</p></div>
+  <h3>ค่าที่เก็บในเครื่อง (environment variable)</h3>
+  <p class="muted">ตั้งด้วย PowerShell คำสั่ง <code>[Environment]::SetEnvironmentVariable('ชื่อ','ค่า','User')</code> แล้วปิดและเปิดหน้าต่าง Prefect ใหม่ ค่าจึงจะมีผล</p>
   <div class="tbl"><table>
-    <thead><tr><th>ขั้น</th><th>สคริปต์</th><th class="wrap">จาก → ไป</th><th class="wrap">ล้มแล้ว</th></tr></thead>
+    <thead><tr><th>ชื่อ</th><th>ใช้ทำอะไร</th></tr></thead>
     <tbody>
-      <tr class="sub"><td colspan="4">crm-nightly (01:00)</td></tr>
-      <tr><td><b>bronze</b></td><td><code>bronze\crm\nightly.py</code></td><td class="wrap">CRM MySQL 7 ตาราง → <code>raw_crm</code> (โหลดครั้งแรกทีละ 50k แถว แล้วดึงเฉพาะที่เปลี่ยน)</td><td class="wrap">ทำขั้นต่อไปด้วยข้อมูลที่มี · ผล = Partial</td></tr>
-      <tr><td><b>clean</b></td><td><code>silver\crm\run_clean.py</code></td><td class="wrap">raw_crm → <code>silver.crm_*</code> (มาตรฐานชื่อ เบอร์ เลขบัตร วันที่)</td><td class="wrap">ลองใหม่ 2 ครั้ง → หยุด</td></tr>
-      <tr><td><b>silver</b></td><td><code>silver\crm\run_silver.py</code></td><td class="wrap">silver.v_crm_record → <code>gold.customer_xref</code> (silver_id)</td><td class="wrap">ลองใหม่ 2 ครั้ง → หยุด</td></tr>
-      <tr><td><b>gold</b></td><td><code>gold\run_gold.py</code></td><td class="wrap">silver ทุก BU → <code>gold.customer_master</code> (1 แถว = 1 คน)</td><td class="wrap">ลองใหม่ 2 ครั้ง → หยุด</td></tr>
-      <tr><td><b>mapping</b></td><td><code>gold\build_mkt_map.py --apply</code></td><td class="wrap">→ <code>gold.mkt_crm_map</code> (customer code ↔ CRM ID ให้ทีม MKT)</td><td class="wrap">ลองใหม่ 2 ครั้ง → หยุด</td></tr>
-      <tr class="sub"><td colspan="4">ufund-nightly (02:00) · ทุกขั้นใช้ try_run = ล้มได้</td></tr>
-      <tr><td><b>collection.closed cdc</b></td><td><code>collection\elt_collection_closed.py --mode cdc</code></td><td class="wrap">K2/ITOS → สัญญาที่ปิด (เฉพาะที่เปลี่ยน)</td><td class="wrap">ชุดอื่นทำต่อ</td></tr>
-      <tr><td><b>ใบสมัคร apps · track · small · quot → build</b></td><td><code>elt_ufund_app.py --step …</code></td><td class="wrap">K2 → <code>Public-Zone.Operation.Ufund_App</code></td><td class="wrap">หยุดชุดนี้ (ไม่ build ด้วยข้อมูลครึ่งเดียว)</td></tr>
-      <tr><td><b>Ufund_Portfolio</b></td><td><code>portfolio\elt_ufund_portfolio.py --step all</code></td><td class="wrap">→ Ufund_Portfolio</td><td class="wrap">ชุดอื่นทำต่อ</td></tr>
+      <tr><td class="nw"><code>SSOT_TEST_USER</code> <code>SSOT_TEST_PWD</code></td><td>ชื่อผู้ใช้และรหัสผ่านของเครื่องฐานข้อมูล 250 ทุกขั้นของ CRM ใช้</td></tr>
+      <tr><td class="nw"><code>CRM_USER</code> <code>CRM_PWD</code></td><td>ชื่อผู้ใช้และรหัสผ่านของระบบ CRM ใช้ในขั้นดึงข้อมูล</td></tr>
+      <tr><td class="nw"><code>K2_USER</code> <code>K2_PWD</code></td><td>ชื่อผู้ใช้และรหัสผ่านของระบบ K2 ใช้ในงาน UFUND</td></tr>
+      <tr><td class="nw"><code>PREFECT_SERVER_API_AUTH_STRING</code></td><td>รหัสสำหรับหน้า login ในรูป <code>admin:รหัส</code> ถ้าตั้งค่านี้ หน้าเว็บจะขอรหัส และเครื่องอื่นในออฟฟิศจะเข้าได้</td></tr>
+      <tr><td class="nw"><code>PREFECT_API_AUTH_STRING</code></td><td>ค่าเดียวกับข้างบน ให้ส่วนที่ดูเวลาและคำสั่งต่างๆ เข้า server ได้ ต้องตรงกับข้างบนเสมอ</td></tr>
+      <tr><td class="nw"><code>MAIL_USER</code> <code>MAIL_APP_PASSWORD</code> <code>MAIL_TO</code></td><td>สำหรับส่งอีเมลผ่าน Gmail ตอนนี้ไม่ได้ใช้ เพราะส่งผ่าน Outlook แทน</td></tr>
+    </tbody>
+  </table></div>
+  <h3>ค่าที่เขียนในโค้ด</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>อยู่ที่</th><th>ใช้ทำอะไร</th><th>แก้แล้วต้องทำอะไรต่อ</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><code>flows.py</code> บรรทัด <code>CRM_MAIL</code></td><td>ส่งอีเมลจากใคร ถึงใคร</td><td>ไม่ต้องทำอะไร มีผลคืนถัดไป</td></tr>
+      <tr><td class="nw"><code>flows.py</code> ส่วน <code>serve_all()</code></td><td>เวลาของแต่ละงาน เช่น <code>cron("0 1 * * *")</code> แปลว่าตีหนึ่งทุกวัน</td><td>ปิดหน้าต่าง "Prefect serve" แล้วเปิดใหม่</td></tr>
+      <tr><td class="nw"><code>flows.py</code> ส่วน <code>CRM_STEPS</code></td><td>ขั้นของงาน CRM และลำดับ</td><td>ไม่ต้องทำอะไร</td></tr>
+      <tr><td class="nw"><code>flows.py</code> ส่วน <code>CRM_STEP_INFO</code></td><td>ข้อความอธิบายแต่ละขั้นในอีเมล</td><td>ไม่ต้องทำอะไร</td></tr>
+      <tr><td class="nw"><code>automations.py</code> <code>STUCK_MIN</code> <code>LATE_MIN</code></td><td>นานเท่าไรถึงนับว่าค้าง (180 นาที) และเลยเวลาเท่าไรถึงเตือน (30 นาที)</td><td>รันคำสั่ง <code>python automations.py</code></td></tr>
+      <tr><td class="nw"><code>steps.py</code> <code>RETRY_WAIT_SEC</code></td><td>รอกี่วินาทีก่อนลองใหม่ (120)</td><td>ไม่ต้องทำอะไร</td></tr>
     </tbody>
   </table></div>
 </section>
 
-<section id="words">
-  <div class="head"><h2>คำศัพท์</h2></div>
+<section id="recipes">
+  <div class="head"><h2>แก้ไขที่ทำบ่อย</h2><p>แต่ละเรื่องบอกขั้นตอนครบ ทำตามได้เลย</p></div>
+  <details open><summary>สั่งให้งานรันใหม่ทันที (เช่น หลังแก้ปัญหาแล้ว)</summary>
+    <ol class="steps">
+      <li><p>เปิดหน้าเว็บ กดเมนู <b>Deployments</b> แล้วกดที่ <code>crm-0100</code></p></li>
+      <li><p>กดปุ่ม <b>Run</b> มุมขวาบน แล้วเลือก <b>Custom run</b></p></li>
+      <li><p>ช่อง <code>start</code> ใส่ชื่อขั้นที่จะเริ่ม เช่น <code>gold</code> เพื่อเริ่มจากขั้นที่ล้ม ไม่ต้องทำขั้นก่อนหน้าใหม่ ถ้าจะทำทั้งหมดให้ใส่ <code>bronze</code> แล้วกด <b>Submit</b></p>
+        <p class="see">มีรอบใหม่ขึ้นในเมนู Runs เป็นสถานะ Running และได้อีเมลผลเมื่อจบ</p></li>
+    </ol></details>
+  <details><summary>เพิ่มคนรับอีเมล</summary>
+    <ol class="steps">
+      <li><p>เปิดไฟล์ <code>flows.py</code> ด้วย Notepad หรือ VS Code หาบรรทัดที่ขึ้นต้นด้วย <code>CRM_MAIL =</code></p></li>
+      <li><p>เพิ่มอีเมลในวงเล็บเหลี่ยมหลังคำว่า <code>"to":</code> คั่นด้วยจุลภาค เช่น <code>"to": ["คนที่หนึ่ง@comseven.com", "MIS_AWS_Group@comseven.com"]</code> แล้วบันทึกไฟล์</p>
+        <p class="see">คืนถัดไปทุกคนในรายการได้อีเมล ไม่ต้องเปิด Prefect ใหม่</p></li>
+    </ol></details>
+  <details><summary>เปลี่ยนเวลาที่งานรัน</summary>
+    <ol class="steps">
+      <li><p>เปิด <code>flows.py</code> หาส่วน <code>serve_all()</code> ใกล้ท้ายไฟล์ แก้ตัวเลขใน <code>cron("0 1 * * *")</code></p>
+        <p class="why">ตัวเลขห้าช่องคือ นาที ชั่วโมง วันที่ เดือน และวันในสัปดาห์ ตัว <code>*</code> แปลว่าทุกค่า เช่น <code>"30 23 * * *"</code> คือ 23:30 ทุกวัน <code>"0 7 * * 1"</code> คือ 7 โมงเช้าทุกวันจันทร์ เวลาเป็นเวลาไทยเสมอ</p></li>
+      <li><p>บันทึกไฟล์ ปิดหน้าต่าง "Prefect serve" แล้วดับเบิลคลิก <code>start_serve.bat</code> ใหม่</p>
+        <p class="see">ในเมนู Runs แท็บ Upcoming เวลาของรอบถัดไปเปลี่ยนตาม</p></li>
+    </ol></details>
+  <details><summary>หยุดงานชั่วคราว (เช่น ช่วงปิดปรับปรุงเครื่อง 250)</summary>
+    <ol class="steps">
+      <li><p>หน้าเว็บ เมนู <b>Deployments</b> ที่แถวของงานนั้น ปิดสวิตช์ <b>Schedule</b></p>
+        <p class="see">รอบที่รอเวลาหายไปจากแท็บ Upcoming เปิดสวิตช์คืนเมื่อพร้อม</p></li>
+    </ol></details>
+  <details><summary>เพิ่มงานใหม่</summary>
+    <ol class="steps">
+      <li><p>โปรแกรมของงานใหม่ต้องรันเดี่ยวได้ก่อน คือพิมพ์ <code>python ชื่อไฟล์.py</code> แล้วทำงานจนจบ ถ้าล้มต้องจบด้วยรหัสผิดพลาด (<code>sys.exit(1)</code>) และรหัสผ่านต้องอ่านจาก environment variable</p></li>
+      <li><p>เปิด <code>flows.py</code> หมวดที่ 2 มีแม่แบบเขียนไว้แล้ว คัดลอกมาแก้ชื่อ แต่ละบรรทัดคือหนึ่งขั้น ใช้ <code>run</code> ถ้าขั้นนั้นต้องผ่าน หรือ <code>try_run</code> ถ้าล้มได้แล้วให้ทำขั้นต่อไป</p>
+        <div class="term"><div class="bar"><span>flows.py · หมวด 2</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">@flow</span>(name="my-job")
+def my_flow():
+    run("ขั้น 1", code(r"โฟลเดอร์\step1.py"))
+    run("ขั้น 2", code(r"โฟลเดอร์\step2.py"), retries=2)   <span class="c"># ล้มแล้วลองใหม่ 2 ครั้ง</span>
+    try_run("ขั้น 3", code(r"โฟลเดอร์\step3.py"))          <span class="c"># ล้มได้ ไม่หยุดงาน</span></pre></div></li>
+      <li><p>หมวดที่ 3 (<code>serve_all()</code>) เพิ่มบรรทัดตั้งเวลา แล้วเปิด "Prefect serve" ใหม่</p>
+        <div class="term"><div class="bar"><span>flows.py · หมวด 3</span><button class="copy" type="button">คัดลอก</button></div><pre>my_flow.to_deployment(name="my-job-0700", schedules=[cron("0 7 * * *")]),</pre></div>
+        <p class="see">งานใหม่ขึ้นในเมนู Deployments</p></li>
+    </ol></details>
+</section>
+
+<section id="alerts">
+  <div class="head"><h2>กติกาแจ้งเตือน</h2><p>อีเมลสรุปผลส่งตอนงานจบ แต่บางกรณีงานไม่มีโอกาสได้จบ จึงต้องมีกติกาที่ Prefect เฝ้าแยกต่างหาก</p></div>
   <div class="tbl"><table>
-    <thead><tr><th>คำ</th><th>หมายถึง</th><th>ของเรา</th></tr></thead>
+    <thead><tr><th>กติกา</th><th>เตือนเมื่อ</th><th>ทำไมอีเมลสรุปช่วยไม่ได้</th></tr></thead>
     <tbody>
-      <tr><td><b>flow</b></td><td class="wrap">งาน 1 ชุด (ฟังก์ชัน Python ที่ติด <code>@flow</code>)</td><td class="wrap"><code>crm-nightly</code> · <code>ufund-nightly</code> · <code>crm-check</code> · <code>pipeline-alert</code></td></tr>
-      <tr><td><b>task</b></td><td class="wrap">1 ขั้นในงาน (กล่องแยกในเว็บ มีสถานะและ log ของตัวเอง)</td><td class="wrap">bronze · clean · silver · gold · mapping</td></tr>
-      <tr><td><b>deployment</b></td><td class="wrap">งาน + ตารางเวลา + ค่าตั้งต้น · อยู่ในเมนู Deployments</td><td class="wrap"><code>crm-0100</code> · <code>ufund-0200</code> · <code>crm-check</code> · <code>ufund-quick</code> · <code>alert-mail</code></td></tr>
-      <tr><td><b>flow run</b></td><td class="wrap">การรัน 1 รอบ ได้ชื่อสุ่ม</td><td class="wrap">เช่น <code>hysterical-weasel</code></td></tr>
-      <tr><td><b>server</b></td><td class="wrap">สมุดบันทึก + หน้าเว็บ</td><td class="wrap"><code>start_server.bat</code></td></tr>
-      <tr><td><b>serve</b></td><td class="wrap">ตัวรอเวลาและสั่งรัน</td><td class="wrap"><code>start_serve.bat</code> = <code>python flows.py serve</code></td></tr>
-      <tr><td><b>automation</b></td><td class="wrap">กติกา "ถ้า X เกิด → ทำ Y" ทำงานใน server</td><td class="wrap">4 กติกา <code>SSOT · …</code> จาก <code>automations.py</code></td></tr>
+      <tr><td class="nw">① งานตายกลางทาง</td><td>CRM หรือ UFUND หยุดกะทันหัน เช่น เครื่องรีสตาร์ต</td><td>โปรแกรมหยุดก่อนถึงขั้นส่งอีเมล</td></tr>
+      <tr><td class="nw">② งานค้าง</td><td>เริ่มแล้วแต่ไม่จบภายใน 3 ชั่วโมง (ปกติ CRM ใช้ประมาณ 1 ชั่วโมง)</td><td>งานยังไม่จบ จึงยังไม่ส่งอีเมล</td></tr>
+      <tr><td class="nw">③ งานไม่เริ่ม</td><td>เลยเวลาเริ่มไป 30 นาทีแล้วยังไม่เริ่ม</td><td>งานไม่ได้เริ่มเลย ส่วนใหญ่เพราะหน้าต่าง "Prefect serve" ถูกปิด</td></tr>
+      <tr><td class="nw">④ UFUND ล้ม</td><td>งาน UFUND จบแบบมีชุดที่ล้ม</td><td>งาน UFUND ยังไม่มีอีเมลสรุปของตัวเอง</td></tr>
+    </tbody>
+  </table></div>
+  <p>ข้อจำกัดเดียวคือ ถ้าเครื่องดับ ก็ไม่มีใครส่งเตือนได้ เพราะ Prefect อยู่ในเครื่องเดียวกัน กรณีนั้นเราจะรู้จากการที่เช้านั้นไม่มีอีเมลเลย</p>
+  <div class="term"><div class="bar"><span>PowerShell · ในโฟลเดอร์ orchestration</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">python automations.py</span>          <span class="c"># สร้างหรืออัปเดตกติกาตามที่เขียนในไฟล์</span>
+<span class="k">python automations.py --list</span>   <span class="c"># ดูว่ามีกติกาอะไรบ้าง</span>
+<span class="k">python automations.py --test</span>   <span class="c"># ทดลองจริง: จำลองงานตาย แล้วดูว่าได้อีเมล [TEST] ไหม</span>
+<span class="k">python automations.py --off</span>    <span class="c"># ปิดการเตือนทั้งหมดชั่วคราว (--on เพื่อเปิดคืน)</span></pre></div>
+</section>
+
+<section id="menus">
+  <div class="head"><h2>เมนูทั้ง 10 ตัว</h2><p>เมนูด้านซ้ายของหน้าเว็บ บางเมนูเราไม่ได้ใช้ เพราะระบบเราเล็กและเลือกวิธีที่ง่ายกว่า</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>เมนู</th><th>มีไว้ทำอะไร</th><th>เราใช้ไหม</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><b>Dashboard</b></td><td>หน้าสรุปว่าช่วงนี้มีกี่รอบที่ผ่านและล้ม</td><td><span class="st s-ok">ใช้</span> ดูภาพรวม</td></tr>
+      <tr><td class="nw"><b>Runs</b></td><td>รายการการทำงานทุกครั้ง กดเข้าไปดูแต่ละขั้นและบันทึกได้</td><td><span class="st s-ok">ใช้</span> เมนูหลัก</td></tr>
+      <tr><td class="nw"><b>Flows</b></td><td>รายชื่องานทั้งหมด และประวัติของแต่ละงาน</td><td><span class="st s-ok">ใช้</span> ดูว่างานไหนล้มบ่อย</td></tr>
+      <tr><td class="nw"><b>Deployments</b></td><td>งานที่ตั้งเวลาไว้ มีปุ่มสั่งรันทันที และสวิตช์หยุดตารางเวลา</td><td><span class="st s-ok">ใช้</span> สั่งรันใหม่ หยุดชั่วคราว</td></tr>
+      <tr><td class="nw"><b>Work Pools</b></td><td>ใช้เมื่อต้องการส่งงานไปรันบนเครื่องอื่น เช่น มี server หลายเครื่อง</td><td><span class="st s-idle">ไม่ใช้</span> งานทั้งหมดรันบนเครื่องเดียว</td></tr>
+      <tr><td class="nw"><b>Blocks</b></td><td>ที่เก็บรหัสผ่านและการเชื่อมต่อต่างๆ ไว้ใน Prefect เช่น ช่องทางแจ้งเตือนผ่าน Slack หรือ Teams</td><td><span class="st s-idle">ไม่ใช้</span> เราเก็บรหัสในเครื่อง และส่งอีเมลผ่าน Outlook</td></tr>
+      <tr><td class="nw"><b>Variables</b></td><td>ที่เก็บค่าธรรมดาที่อยากแก้จากหน้าเว็บได้ โดยไม่ต้องแก้โค้ด</td><td><span class="st s-idle">ไม่ใช้</span> ค่าทั้งหมดอยู่ใน flows.py</td></tr>
+      <tr><td class="nw"><b>Automations</b></td><td>กติกา "ถ้าเกิดเรื่องนี้ ให้ทำสิ่งนั้น"</td><td><span class="st s-ok">ใช้</span> กติกาแจ้งเตือน 4 ข้อ</td></tr>
+      <tr><td class="nw"><b>Event Feed</b></td><td>รายการทุกเหตุการณ์ที่เกิดในระบบ เรียงตามเวลา</td><td><span class="st s-run">ดูเมื่อสงสัย</span> ไล่หาว่าอะไรเกิดก่อนหลัง</td></tr>
+      <tr><td class="nw"><b>Concurrency</b></td><td>จำกัดจำนวนงานที่รันพร้อมกัน</td><td><span class="st s-idle">ไม่ใช้</span> เราใช้วิธีจองคิวบนเครื่อง 250 แทน</td></tr>
     </tbody>
   </table></div>
 </section>
 
-<!-- ───────────────────────────── สร้างเองตั้งแต่ต้น ───────────────────────────── -->
+<section id="cli">
+  <div class="head"><h2>คำสั่ง</h2><p>สำหรับคนที่ถนัดพิมพ์คำสั่ง เปิด PowerShell แล้วพิมพ์ <code>cd D:\SSOT_TEST\02_code\orchestration</code> ก่อน คำสั่งกลุ่มแรกรันงานได้ทันทีโดยไม่ต้องรอเวลา</p></div>
+  <div class="term"><div class="bar"><span>สั่งงานเอง</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">python flows.py check</span>              <span class="c"># ทดสอบว่าต่อฐานข้อมูลได้ (อ่านอย่างเดียว ไม่กี่วินาที)</span>
+<span class="k">python flows.py check --mail</span>       <span class="c"># เหมือนข้างบน และส่งอีเมลทดสอบด้วย</span>
+<span class="k">python flows.py crm</span>                <span class="c"># รัน CRM ครบทุกขั้น ประมาณ 1 ชั่วโมง พร้อมอีเมลผล</span>
+<span class="k">python flows.py crm --from gold</span>    <span class="c"># รัน CRM เริ่มจากขั้น gold</span>
+<span class="k">python flows.py crm --no-mail</span>      <span class="c"># รัน CRM โดยไม่ส่งอีเมล</span>
+<span class="k">python flows.py ufund</span>              <span class="c"># รัน UFUND ครบ</span>
+<span class="k">python flows.py ufund --quick</span>      <span class="c"># รัน UFUND แบบข้ามใบเสนอราคา (เร็วกว่า)</span></pre></div>
+  <div class="term"><div class="bar"><span>ดูผล</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">prefect flow-run ls --limit 10</span>       <span class="c"># 10 รอบล่าสุด พร้อมสถานะ</span>
+<span class="k">prefect flow-run ls --state Failed</span>   <span class="c"># เฉพาะรอบที่ล้ม</span>
+<span class="k">prefect flow-run logs &lt;ID&gt;</span>           <span class="c"># บันทึกทั้งหมดของรอบนั้น (ID ได้จากคำสั่งแรก)</span></pre></div>
+</section>
+
 <section id="scratch">
-  <div class="head"><h2>สร้างเองตั้งแต่ต้น</h2><p class="muted">ทำตามทีละขั้นในโฟลเดอร์ทดลองใหม่ (เช่น <code>C:\prefect_lab</code>) ไม่กระทบงานจริง · ทุกขั้นเปิดดูผลในหน้าเว็บได้ทันที · ระบบ SSOT ของเราคือขั้น 1–8 ที่ขยายออกไป</p></div>
+  <div class="head"><h2>สร้างเองตั้งแต่ศูนย์</h2><p>บทฝึกสำหรับคนที่อยากเข้าใจว่า Prefect ทำงานยังไง ทำในโฟลเดอร์ทดลองใหม่ เช่น <code>C:\prefect_lab</code> ไม่กระทบงานจริง ระบบ SSOT ของเราสร้างด้วยหลักเดียวกันนี้ แค่มีขั้นมากกว่า</p></div>
   <ol class="steps">
-    <li><h3>ติดตั้ง <span class="done">เครื่องนี้มีแล้ว</span></h3><p>Prefect เป็น library ของ Python ตัวเดียว</p>
+    <li><h3>ติดตั้ง Prefect <span class="done">เครื่องนี้มีแล้ว</span></h3><p>Prefect เป็นชุดโปรแกรมเสริมของ Python ติดตั้งด้วยคำสั่งเดียว</p>
       <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre>pip install prefect
-prefect version          <span class="c"># เครื่องนี้: 3.9.6</span></pre></div></li>
-
-    <li><h3>บอกว่า server อยู่ไหน <span class="done">เครื่องนี้มีแล้ว</span></h3><p>ถ้าไม่ตั้ง ทุกการรันจะไปเข้า server ชั่วคราวที่หายเมื่อปิด แล้วไม่โผล่ในเว็บ · ค่าเก็บใน <code>~\.prefect\profiles.toml</code></p>
-      <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre>prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api
-prefect config view      <span class="c"># ดูค่าที่ตั้งไว้</span></pre></div></li>
-
-    <li><h3>เปิด server</h3><p>หน้าต่างนี้เปิดค้างไว้ = หน้าเว็บ + ฐานบันทึก (<code>~\.prefect\prefect.db</code>) · เปิด <code>http://127.0.0.1:4200</code> · <span class="muted">เครื่องนี้มี server เปิดอยู่แล้ว ข้ามได้</span></p>
-      <div class="term"><div class="bar"><span>หน้าต่างที่ 1 · เปิดค้าง</span><button class="copy" type="button">คัดลอก</button></div><pre>prefect server start</pre></div></li>
-
-    <li><h3>flow แรก</h3><p>ฟังก์ชันธรรมดา + ติด <code>@flow</code> = งาน · ติด <code>@task</code> = ขั้นในงาน · <code>get_run_logger()</code> เขียน log ขึ้นเว็บ</p>
+prefect version</pre></div>
+      <p class="see">เลขเวอร์ชัน เช่น 3.9.6</p></li>
+    <li><h3>บอก Prefect ว่า server อยู่ไหน <span class="done">เครื่องนี้มีแล้ว</span></h3>
+      <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre>prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api</pre></div>
+      <p class="why">ถ้าไม่ตั้ง ทุกครั้งที่รันงาน Prefect จะสร้าง server ชั่วคราวขึ้นมาแล้วลบทิ้งตอนจบ ประวัติจะไม่ไปโผล่ในหน้าเว็บ</p></li>
+    <li><h3>เปิด server</h3>
+      <div class="term"><div class="bar"><span>หน้าต่างที่ 1 · เปิดทิ้งไว้</span><button class="copy" type="button">คัดลอก</button></div><pre>prefect server start</pre></div>
+      <p class="see">เปิด <code>http://127.0.0.1:4200</code> ได้ หน้าเว็บยังว่าง (ถ้าเครื่องนี้เปิด server อยู่แล้ว ข้ามขั้นนี้)</p></li>
+    <li><h3>เขียนงานแรก</h3><p>สร้างไฟล์ <code>hello.py</code> ด้วย Notepad ใส่โค้ดนี้ คำว่า <code>@flow</code> บอก Prefect ว่าฟังก์ชันนี้คืองานหนึ่งชุด คำว่า <code>@task</code> บอกว่าฟังก์ชันนี้คือขั้นหนึ่งในงาน ส่วน <code>get_run_logger()</code> ใช้เขียนบันทึกให้ไปขึ้นในหน้าเว็บ</p>
       <div class="term"><div class="bar"><span>hello.py</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">from prefect import flow, task, get_run_logger</span>
 
 <span class="k">@task</span>
 def count_rows(table: str) -> int:
-    get_run_logger().info(f"นับ {table}")
-    return len(table) * 100          <span class="c"># สมมติว่านับจากฐาน</span>
+    get_run_logger().info(f"กำลังนับตาราง {table}")
+    return len(table) * 100              <span class="c"># สมมติว่านับจากฐานข้อมูล</span>
 
 <span class="k">@flow</span>(name="hello")
 def hello(tables: list[str] = ["members", "orders"]):
     total = sum(count_rows(t) for t in tables)
-    get_run_logger().info(f"รวม {total} แถว")
-    return total
+    get_run_logger().info(f"รวมทั้งหมด {total} แถว")
 
 if __name__ == "__main__":
-    hello()                           <span class="c"># เรียกตรง ๆ = รัน 1 รอบ</span></pre></div>
-      <div class="term"><div class="bar"><span>หน้าต่างที่ 2</span><button class="copy" type="button">คัดลอก</button></div><pre>python hello.py           <span class="c"># แล้วดูเมนู Runs: มีรอบใหม่ กดเข้าไปเห็น task 2 กล่อง + log</span></pre></div></li>
-
-    <li><h3>ลองใหม่เมื่อล้ม</h3><p>ใส่ที่ task · ล้มครั้งแรกรอ 60 วินาทีแล้วลองใหม่ สูงสุด 2 ครั้ง · เห็นในเว็บเป็นสถานะ <span class="st s-late">AwaitingRetry</span></p>
-      <div class="term"><div class="bar"><span>hello.py</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">@task</span>(retries=2, retry_delay_seconds=60)
-def count_rows(table: str) -> int: ...</pre></div></li>
-
-    <li><h3>ให้ task รันสคริปต์เดิม</h3><p>นี่คือสิ่งที่ <code>steps.py</code> ของเราทำ: เปิดสคริปต์เป็นโปรแกรมแยก ส่งทุกบรรทัดเข้า log · exit ≠ 0 = ล้ม</p>
-      <div class="term"><div class="bar"><span>hello.py</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">import subprocess, sys</span>
-
-<span class="k">@task</span>(task_run_name="{name}")
-def run_script(name: str, path: str):
-    log = get_run_logger()
-    p = subprocess.run([sys.executable, path], capture_output=True, text=True)
-    for line in (p.stdout + p.stderr).splitlines():
-        log.info(line)
-    if p.returncode != 0:
-        raise RuntimeError(f"{name} exit {p.returncode}")</pre></div></li>
-
-    <li><h3>ตั้งเวลา: deployment + serve</h3><p><code>.serve()</code> = ลงทะเบียนงาน + ตารางเวลากับ server แล้วนั่งรอ · หน้าต่างนี้ต้องเปิดค้าง · งานขึ้นในเมนู Deployments ทันที</p>
-      <div class="term"><div class="bar"><span>hello.py · แทนบรรทัด hello() ล่างสุด</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">from prefect.schedules import Cron</span>
+    hello()                               <span class="c"># สั่งรันหนึ่งครั้ง</span></pre></div>
+      <div class="term"><div class="bar"><span>หน้าต่างที่ 2</span><button class="copy" type="button">คัดลอก</button></div><pre>python hello.py</pre></div>
+      <p class="see">ในเมนู Runs มีรอบใหม่หนึ่งรอบ กดเข้าไปเห็นสองขั้น (นับ members และ orders) และเห็นบันทึกที่เราเขียน</p></li>
+    <li><h3>ให้ลองใหม่เมื่อล้ม</h3><p>เพิ่มค่าในวงเล็บของ <code>@task</code> ขั้นนี้ถ้าล้ม จะรอ 60 วินาทีแล้วลองใหม่ ได้สูงสุดสองครั้ง</p>
+      <div class="term"><div class="bar"><span>hello.py</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">@task</span>(retries=2, retry_delay_seconds=60)</pre></div></li>
+    <li><h3>ตั้งเวลา</h3><p>เปลี่ยนสองบรรทัดล่างสุดของไฟล์เป็นแบบนี้ แทนที่จะรันครั้งเดียว โปรแกรมจะลงทะเบียนงานกับ server แล้วรอรันทุกวันเวลา 7 โมงเช้า</p>
+      <div class="term"><div class="bar"><span>hello.py · ท้ายไฟล์</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">from prefect.schedules import Cron</span>
 
 if __name__ == "__main__":
     hello.serve(name="hello-0700",
-                schedules=[Cron("0 7 * * *", timezone="Asia/Bangkok")],   <span class="c"># 07:00 ทุกวัน เวลาไทย</span>
-                parameters={"tables": ["members"]})                      <span class="c"># ค่าที่ส่งเข้า flow ทุกรอบ</span></pre></div>
-      <p>หลายงานพร้อมกัน (แบบ <code>flows.py serve_all()</code> ของเรา): <code>serve(hello.to_deployment(…), other.to_deployment(…))</code></p></li>
-
-    <li><h3>สั่งรันจากเว็บ</h3><p>Deployments → <code>hello-0700</code> → <b>Run</b> → Quick run (ค่าปกติ) หรือ Custom run (แก้ <code>tables</code> ก่อนรัน) · หยุดตาราง: ปิดสวิตช์ Schedule</p></li>
-
-    <li><h3>แจ้งเตือนเมื่อล้ม (Automation)</h3><p>ทำในเว็บได้เลย: Automations → <b>+</b></p>
-      <ul class="ticks">
-        <li><b>Trigger</b>: Flow run state → เลือก flow <code>hello</code> → state <code>Failed</code> (หรือ Crashed)</li>
-        <li><b>Action</b>: <i>Send a notification</i> (ต้องมี Block ช่องทางแจ้ง เช่น Slack / Teams webhook — ดูขั้น 10) หรือ <i>Run a deployment</i> (สั่งงานส่งอีเมลของเราเอง แบบที่ SSOT ใช้กับ Outlook)</li>
-        <li>เขียนเป็นโค้ดก็ได้ แบบ <code>automations.py</code> ของเรา</li>
-      </ul></li>
-
-    <li><h3>เก็บค่าตั้งไว้ใน Prefect: Variables / Blocks</h3>
-      <div class="term"><div class="bar"><span>Python</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">from prefect.variables import Variable</span>
-to = Variable.get("report_mail_to", default="me@example.com")   <span class="c"># ค่าที่แก้จากเมนู Variables ได้ ไม่ต้องแก้โค้ด</span>
-
-<span class="k">from prefect.blocks.system import Secret</span>
-pwd = Secret.load("crm-password").get()                        <span class="c"># รหัสที่เก็บแบบซ่อนในเมนู Blocks</span></pre></div>
-      <p class="muted">SSOT ของเราเก็บรหัสใน environment variable แทน (ง่าย ไม่ผูกกับฐานของ Prefect) · Variables / Blocks จึงยังว่าง</p></li>
-
-    <li><h3>กันรันซ้อน: Concurrency</h3>
-      <div class="term"><div class="bar"><span>Python</span><button class="copy" type="button">คัดลอก</button></div><pre>hello.to_deployment(name="hello-0700", concurrency_limit=1)     <span class="c"># deployment นี้รันได้ทีละ 1 รอบ</span></pre></div>
-      <p class="muted">SSOT ใช้ล็อก <code>pipeline:ssot</code> บนเครื่อง 250 แทน เพราะต้องกันกับสคริปต์ที่รันมือนอก Prefect ด้วย</p></li>
+                schedules=[Cron("0 7 * * *", timezone="Asia/Bangkok")])</pre></div>
+      <p class="see">หน้าต่างค้างรอ ไม่จบ และในเมนู Deployments มีงาน <code>hello-0700</code> ถ้าปิดหน้าต่างนี้ งานจะไม่รันตามเวลา นี่คือสิ่งเดียวกับหน้าต่าง "Prefect serve" ของเรา</p></li>
+    <li><h3>สั่งรันจากหน้าเว็บ</h3><p>เมนู Deployments กด <code>hello-0700</code> กด Run แล้วเลือก Quick run</p>
+      <p class="see">มีรอบใหม่ในเมนู Runs โดยไม่ต้องรอ 7 โมง</p></li>
+    <li><h3>ตั้งการแจ้งเตือน</h3><p>เมนู Automations กดปุ่ม + ตั้งเงื่อนไข (Trigger) เป็น "Flow run state" เลือกงาน <code>hello</code> และสถานะ Failed แล้วตั้งสิ่งที่ให้ทำ (Action) เช่น ส่งข้อความ หรือสั่งงานอื่น ระบบเราใช้วิธีสั่งงานส่งอีเมล และเขียนกติกาเป็นโค้ดไว้ใน <code>automations.py</code></p></li>
   </ol>
-  <div class="note"><b>serve กับ Work Pool ต่างกันยังไง</b><span><b>serve</b> (ที่เราใช้) = รันในเครื่องที่เปิดหน้าต่าง serve · ง่ายสุด ไม่ต้องตั้งอะไรเพิ่ม · <b>Work Pool + worker</b> = server แจกงานไปให้เครื่องอื่น / Docker / Kubernetes รัน · ใช้เมื่อย้ายขึ้น server จริงที่มีหลายเครื่อง: <code>prefect work-pool create ssot --type process</code> → บนเครื่องที่จะรัน <code>prefect worker start --pool ssot</code> → deploy ด้วย <code>flow.deploy(name=…, work_pool_name="ssot")</code></span></div>
+  <div class="note"><b>จากบทฝึกไปเป็นระบบจริง</b><span>ระบบ SSOT คือบทฝึกนี้ที่ขยายออก: แต่ละขั้นสั่งโปรแกรมเดิมแทนการนับเลข (ทำใน <code>steps.py</code>) มีหลายงานตั้งเวลาพร้อมกัน (ใน <code>flows.py</code> ส่วน <code>serve_all()</code>) มีการส่งอีเมลเมื่อจบ และมีกติกาแจ้งเตือน</span></div>
 </section>
 
-<section id="menus">
-  <div class="head"><h2>เมนูทั้ง 10 ตัว</h2><p class="muted">เมนูซ้ายมือในหน้าเว็บ · คอลัมน์ขวา = SSOT ใช้อยู่ไหม</p></div>
-  <div class="tbl"><table>
-    <thead><tr><th>เมนู</th><th class="wrap">คืออะไร</th><th class="wrap">ใช้ทำอะไร</th><th class="wrap">SSOT</th></tr></thead>
-    <tbody>
-      <tr><td><b>Dashboard</b></td><td class="wrap">หน้าสรุป</td><td class="wrap">กี่รอบผ่าน/ล้ม ช่วงที่เลือก · task ที่ล้มล่าสุด</td><td class="wrap"><span class="st s-ok">ใช้</span> ดูทุกเช้า</td></tr>
-      <tr><td><b>Runs</b></td><td class="wrap">ทุกการรัน (flow run)</td><td class="wrap">ดูสถานะ · กดเข้าไปดู task + log · แท็บ Upcoming = รอบที่รอเวลา · ปุ่ม Retry / Cancel</td><td class="wrap"><span class="st s-ok">ใช้</span> หลัก</td></tr>
-      <tr><td><b>Flows</b></td><td class="wrap">รายชื่องาน (@flow)</td><td class="wrap">ประวัติต่องาน · ล้มบ่อยไหม</td><td class="wrap"><span class="st s-ok">ใช้</span> 4 งาน</td></tr>
-      <tr><td><b>Deployments</b></td><td class="wrap">งาน + ตารางเวลา + ค่าตั้งต้น</td><td class="wrap">ปุ่ม Run (Quick / Custom) · สวิตช์ Schedule · แท็บ Parameters · Runs ของ deployment</td><td class="wrap"><span class="st s-ok">ใช้</span> 5 ตัว (มาจาก <code>serve_all()</code>)</td></tr>
-      <tr><td><b>Work Pools</b></td><td class="wrap">คิวงานสำหรับ worker บนเครื่องอื่น / Docker / Kubernetes</td><td class="wrap">แยกเครื่องที่รันออกจาก server</td><td class="wrap"><span class="st s-idle">ไม่ใช้</span> เราใช้ serve · ใช้เมื่อย้ายขึ้น server จริง</td></tr>
-      <tr><td><b>Blocks</b></td><td class="wrap">ค่าตั้ง/การเชื่อมต่อที่เก็บใน Prefect (Secret · Slack/Teams webhook · S3 · SQL)</td><td class="wrap">เก็บรหัส · ช่องทางแจ้งเตือนของ Automations</td><td class="wrap"><span class="st s-idle">ไม่ใช้</span> รหัสอยู่ใน env · อีเมลผ่าน Outlook</td></tr>
-      <tr><td><b>Variables</b></td><td class="wrap">ค่าธรรมดา (ไม่ลับ) แก้จากเว็บได้</td><td class="wrap">เช่น ผู้รับอีเมล · เกณฑ์ ที่อยากแก้โดยไม่แตะโค้ด</td><td class="wrap"><span class="st s-idle">ไม่ใช้</span> ค่าอยู่ใน flows.py</td></tr>
-      <tr><td><b>Automations</b></td><td class="wrap">กติกา "ถ้า X → ทำ Y"</td><td class="wrap">เตือนเมื่อล้ม/ค้าง/ไม่เริ่ม · สั่งงานต่อ · หยุดตาราง</td><td class="wrap"><span class="st s-ok">ใช้</span> 4 กติกา (<a href="#alerts">ดู</a>)</td></tr>
-      <tr><td><b>Event Feed</b></td><td class="wrap">ทุกเหตุการณ์ในระบบ เรียงตามเวลา</td><td class="wrap">ไล่ว่าเกิดอะไรตอนไหน · เช็กว่า Automation เห็นเหตุการณ์ไหม</td><td class="wrap"><span class="st s-run">ดูเมื่อสงสัย</span></td></tr>
-      <tr><td><b>Concurrency</b></td><td class="wrap">จำกัดจำนวนที่รันพร้อมกัน (ตาม tag หรือชื่อ)</td><td class="wrap">กันรันซ้อน · กันโหลดฐานพร้อมกันเกินไป</td><td class="wrap"><span class="st s-idle">ไม่ใช้</span> ใช้ล็อก pipeline:ssot บน 250 แทน</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<!-- ───────────────────────────── เปิดระบบ ───────────────────────────── -->
-<section id="start">
-  <div class="head"><h2>เปิดระบบ</h2><p class="muted">ทุกครั้งที่เปิดเครื่องใหม่ (จนกว่าจะตั้ง <a href="#auto">เปิดเองตอน login</a>)</p></div>
-  <ol class="steps">
-    <li><h3>เปิด server</h3><p>ดับเบิลคลิก <code>D:\SSOT_TEST\02_code\orchestration\start_server.bat</code> · หน้าต่างชื่อ "Prefect server" รอจนขึ้นว่าพร้อม (ราว 10–20 วินาที)</p></li>
-    <li><h3>เปิดตัวรอเวลา</h3><p>ดับเบิลคลิก <code>start_serve.bat</code> ในโฟลเดอร์เดียวกัน · หน้าต่าง "Prefect serve" จะรอ server เองถ้ายังไม่พร้อม</p></li>
-    <li><h3>เช็ก</h3><p>เปิด <code>http://127.0.0.1:4200</code> → เมนู <b>Deployments</b> ต้องเห็น 5 งาน · เมนู <b>Runs → Upcoming</b> ต้องเห็นรอบตี 1 และตี 2</p></li>
-  </ol>
-  <div class="tip"><b>เปิดอย่างละครั้งเท่านั้น</b><span>ถ้ากดซ้ำจะได้ Prefect 2 ชุดซ้อนกัน งานจะรันซ้ำ 2 รอบ · ไม่แน่ใจให้ปิดหน้าต่าง Prefect ทุกบาน แล้วเปิดใหม่อย่างละครั้ง</span></div>
-  <div class="two">
-    <div class="card"><h3>ให้คนอื่นในออฟฟิศเข้าได้ <span class="done">ตั้งแล้ว</span></h3>
-      <ul class="ticks">
-        <li>ตั้งรหัสใน env <code>PREFECT_SERVER_API_AUTH_STRING</code> + <code>PREFECT_API_AUTH_STRING</code> = <code>admin:รหัส</code></li>
-        <li>firewall <code>Prefect UI 4200 (LAN)</code> เปิดเฉพาะเครื่องใน Wi-Fi วงเดียวกัน</li>
-        <li>ลิงก์ให้คนอื่น: หน้าต่าง "Prefect server" พิมพ์บอกตอนเปิด (<code>http://&lt;IP เครื่องนี้&gt;:4200</code>) · IP เปลี่ยนได้เพราะใช้ Wi-Fi</li>
-        <li>เข้าด้วย <code>admin</code> + รหัส · คนที่มีรหัสกดรัน/หยุดงานได้เหมือนเรา</li>
-      </ul></div>
-    <div class="card"><h3>ปิด login / ปิดการเข้าจากเครื่องอื่น</h3>
-      <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre>[Environment]::SetEnvironmentVariable('PREFECT_SERVER_API_AUTH_STRING',$null,'User')
-[Environment]::SetEnvironmentVariable('PREFECT_API_AUTH_STRING',$null,'User')
-<span class="c"># ปิด firewall (PowerShell แบบ Admin)</span>
-Remove-NetFirewallRule -DisplayName 'Prefect UI 4200 (LAN)'</pre></div>
-      <p class="muted">แล้วเปิด Prefect ใหม่ทั้ง 2 หน้าต่าง</p></div>
-  </div>
-</section>
-
-<!-- ───────────────────────────── หน้าเว็บ ───────────────────────────── -->
-<section id="web">
-  <div class="head"><h2>ใช้หน้าเว็บ</h2><p class="muted"><code>http://127.0.0.1:4200</code> · เมนูซ้ายมือ</p></div>
-  <div class="tbl"><table>
-    <thead><tr><th>เมนู</th><th>ดูอะไร</th><th>ใช้ตอนไหน</th></tr></thead>
-    <tbody>
-      <tr><td><b>Dashboard</b></td><td class="wrap">ภาพรวมวันนี้ ผ่าน/ล้มกี่รอบ</td><td class="wrap">เปิดดูทุกเช้า</td></tr>
-      <tr><td><b>Runs</b></td><td class="wrap">ทุกรอบ ล่าสุดอยู่บน · แท็บ Upcoming = รอบที่รอเวลา</td><td class="wrap">ดูผล อ่าน log หาสาเหตุ</td></tr>
-      <tr><td><b>Flows</b></td><td class="wrap">รายชื่องานและประวัติ</td><td class="wrap">ดูว่างานไหนล้มบ่อย</td></tr>
-      <tr><td><b>Deployments</b></td><td class="wrap">งานที่ตั้งเวลา · ปุ่ม Run · สวิตช์ Schedule · แท็บ Parameters</td><td class="wrap">สั่งรันทันที · หยุดตารางชั่วคราว</td></tr>
-      <tr><td><b>Automations</b></td><td class="wrap">กติกาเตือน 4 ข้อ (ชื่อขึ้นต้น <code>SSOT ·</code>) · เปิด/ปิดได้</td><td class="wrap">ปิดเตือนชั่วคราว</td></tr>
-      <tr><td><b>Event Feed</b></td><td class="wrap">ทุกเหตุการณ์ (เริ่ม · จบ · ล้ม)</td><td class="wrap">เช็กว่ากติกาเตือนเห็นเหตุการณ์ไหม</td></tr>
-      <tr><td class="muted">Work Pools · Blocks · Variables · Concurrency</td><td class="wrap muted">ยังไม่ได้ใช้</td><td class="wrap muted">อธิบายใน <a href="#menus">เมนูทั้ง 10 ตัว</a></td></tr>
-    </tbody>
-  </table></div>
-  <div class="two">
-    <div class="card"><h3>อ่านสีป้าย</h3>
-      <ul class="ticks">
-        <li><span class="st s-ok">Completed</span> ผ่านครบ</li>
-        <li><span class="st s-bad">Failed</span> ล้ม ต้องเข้าไปดู log</li>
-        <li><span class="st s-bad">Crashed</span> โปรแกรมตายกลางทาง (เครื่องรีสตาร์ต ปิดหน้าต่าง) · มีอีเมลเตือน</li>
-        <li><span class="st s-run">Running</span> กำลังรัน</li>
-        <li><span class="st s-late">Late</span> เลยเวลาแล้วยังไม่เริ่ม = หน้าต่าง serve ไม่ได้เปิด</li>
-        <li><span class="st s-idle">Scheduled</span> รอถึงเวลา</li>
-      </ul></div>
-    <div class="card"><h3>ล้มแล้วทำยังไง</h3>
-      <ol class="steps">
-        <li><span>อีเมลหรือเมนู <b>Runs</b> → กดชื่อรอบที่แดง</span></li>
-        <li><span>แท็บ <b>Task Runs</b> หาขั้นที่แดง → กดเข้าไปอ่าน <b>Logs</b> บรรทัดท้าย ๆ คือ error จริง</span></li>
-        <li><span>แก้สาเหตุ แล้วรันซ้ำ: Deployments → <code>crm-0100</code> → Run → <b>Custom run</b> ใส่ <code>start</code> = ขั้นที่ล้ม (เช่น <code>gold</code>) · หรือคำสั่ง <code>python flows.py crm --from gold</code></span></li>
-      </ol></div>
-  </div>
-</section>
-
-<!-- ───────────────────────────── อีเมล ───────────────────────────── -->
-<section id="mail">
-  <div class="head"><h2>อีเมลผลการรัน</h2><p class="muted">ส่งผ่าน Outlook บนเครื่องนี้ ในนาม account บริษัทที่ login อยู่ (ไม่เก็บรหัสผ่าน) · หน้าตาแบบเดียวกับรายงาน Google Sheet → S3</p></div>
-  <div class="tbl"><table>
-    <thead><tr><th>อีเมล</th><th>หัวเรื่อง</th><th class="wrap">ส่งเมื่อ</th><th class="wrap">มีอะไรในเมล</th></tr></thead>
-    <tbody>
-      <tr><td><b>ผล CRM</b></td><td class="wrap"><code>[Data Ingestion] CRM ✅ Success · 03 Dec 01:00 · 62 min</code></td><td class="wrap">จบทุกรอบ: ✅ Success · ⚠️ Partial · ❌ Failed · ⏭️ Skipped</td><td class="wrap">แต่ละขั้น: จากไหน → ไปไหน · ทำอะไร · ผ่าน/ล้ม · กี่นาที · error ของขั้นที่ล้ม · ลิงก์ log</td></tr>
-      <tr><td><b>เตือน</b></td><td class="wrap"><code>[Data Ingestion] UFUND ⚠️ ALERT: Failed · …</code></td><td class="wrap">กติกาใน <a href="#alerts">แจ้งเตือนอัตโนมัติ</a></td><td class="wrap">เกิดอะไร · แปลว่าอะไร · ต้องทำอะไร · ข้อความ error · ลิงก์ log</td></tr>
-      <tr><td><b>ทดสอบ</b></td><td class="wrap">ขึ้นต้น <code>[TEST]</code></td><td class="wrap">สั่งทดสอบเอง</td><td class="wrap">แบบเดียวกัน</td></tr>
-    </tbody>
-  </table></div>
-  <div class="note"><b>เปลี่ยนผู้รับ</b><span>แก้บรรทัดเดียวใน <code>flows.py</code>: <code>CRM_MAIL = {"via": "outlook", "from": "…", "to": ["…", "MIS_AWS_Group@comseven.com"]}</code> · ใช้ทั้งอีเมลผลและอีเมลเตือน · มีผลรอบถัดไปเลย ไม่ต้องเปิด serve ใหม่</span></div>
-  <p class="muted">ในอีเมลมีแค่สถานะและตัวเลข ไม่มีข้อมูลลูกค้า · Outlook ต้องเปิดใช้ได้ (ปิดไว้ก็ได้ ระบบเปิดเอง) · ส่งไม่ได้ ดูกล่อง Outbox และบรรทัด <code>e-mail: …</code> ท้าย log ของรอบนั้น</p>
-</section>
-
-<!-- ───────────────────────────── แจ้งเตือน ───────────────────────────── -->
-<section id="alerts">
-  <div class="head"><h2>แจ้งเตือนอัตโนมัติ</h2><p class="muted">กรณีที่อีเมลผลส่งเองไม่ได้ · กติกาอยู่ใน server (เมนู Automations) สร้างจาก <code>automations.py</code></p></div>
-  <div class="tbl"><table>
-    <thead><tr><th>กติกา</th><th class="wrap">ทำงานเมื่อ</th><th class="wrap">ทำไมต้องมี</th></tr></thead>
-    <tbody>
-      <tr><td><b>① CRM/UFUND crashed</b></td><td class="wrap">โปรแกรมตายกลางทาง</td><td class="wrap">ตายแล้วไม่ถึง <code>finally</code> → อีเมลผลไม่ออก</td></tr>
-      <tr><td><b>② still running after 3 h</b></td><td class="wrap">เริ่มแล้วไม่จบใน 180 นาที</td><td class="wrap">ค้างรอฐานข้อมูล / เน็ต / ล็อก · ปกติ CRM ~1 ชม.</td></tr>
-      <tr><td><b>③ did not start (30 min late)</b></td><td class="wrap">เลยเวลาเริ่ม 30 นาทีแล้วยังไม่เริ่ม</td><td class="wrap">หน้าต่าง serve ถูกปิด</td></tr>
-      <tr><td><b>④ UFUND failed</b></td><td class="wrap">UFUND จบแบบมีขั้นล้ม</td><td class="wrap">UFUND ยังไม่มีอีเมลผลของตัวเอง</td></tr>
-    </tbody>
-  </table></div>
-  <p>ทุกกติกาสั่งงาน <code>pipeline-alert/alert-mail</code> → <code>alert_send()</code> ใน <code>steps.py</code> อ่านรายละเอียดรอบที่มีปัญหาจาก Prefect แล้วส่งอีเมลเตือน · <b>ช่วยไม่ได้กรณีเครื่องดับ</b> เพราะ Prefect อยู่ในเครื่องเดียวกัน</p>
-  <div class="term"><div class="bar"><span>PowerShell · ในโฟลเดอร์ orchestration</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">python automations.py</span>          <span class="c"># สร้าง/อัปเดตกติกา (แก้ STUCK_MIN / LATE_MIN ในไฟล์แล้วรันซ้ำ)</span>
-<span class="k">python automations.py --list</span>   <span class="c"># ดูกติกาที่มี</span>
-<span class="k">python automations.py --test</span>   <span class="c"># ทดสอบทั้งสาย: CRM crash ปลอม → อีเมล [TEST] → ลบรอบปลอม</span>
-<span class="k">python automations.py --off</span>    <span class="c"># ปิดทุกกติกา · --on เปิดกลับ</span></pre></div>
-</section>
-
-<!-- ───────────────────────────── คำสั่ง ───────────────────────────── -->
-<section id="cli">
-  <div class="head"><h2>คำสั่งทั้งหมด</h2><p class="muted">PowerShell · เริ่มที่ <code>cd D:\SSOT_TEST\02_code\orchestration</code></p></div>
-  <div class="term"><div class="bar"><span>รันงานเอง (ไม่ต้องเปิด serve)</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">python flows.py check</span>              <span class="c"># ลองระบบ: สถานะ CRM (อ่านอย่างเดียว)</span>
-<span class="k">python flows.py check --mail</span>       <span class="c"># + ส่งอีเมลทดสอบ</span>
-<span class="k">python flows.py crm</span>                <span class="c"># CRM ครบ 5 ขั้น (~1 ชม.) + อีเมลผล</span>
-<span class="k">python flows.py crm --from gold</span>    <span class="c"># เริ่มที่ gold (clean | silver | gold | mapping)</span>
-<span class="k">python flows.py crm --no-mail</span>      <span class="c"># ไม่ส่งอีเมล</span>
-<span class="k">python flows.py ufund</span>              <span class="c"># UFUND ครบ</span>
-<span class="k">python flows.py ufund --quick</span>      <span class="c"># UFUND ข้ามใบเสนอราคา</span>
-<span class="k">python flows.py alert --kind test</span>  <span class="c"># ส่งอีเมลเตือนทดสอบ</span>
-<span class="k">python flows.py serve</span>              <span class="c"># ตัวรอเวลา (start_serve.bat เรียกอันนี้)</span></pre></div>
-  <div class="term"><div class="bar"><span>ดูผล / สั่งงานที่ตั้งเวลา (ต้องเปิด serve)</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">prefect flow-run ls --limit 10</span>                                 <span class="c"># 10 รอบล่าสุด</span>
-<span class="k">prefect flow-run ls --state Failed</span>                             <span class="c"># เฉพาะที่ล้ม</span>
-<span class="k">prefect flow-run logs &lt;ID&gt;</span>                                     <span class="c"># log ทั้งรอบ</span>
-<span class="k">prefect deployment ls</span>                                         <span class="c"># งานที่ตั้งเวลา</span>
-<span class="k">prefect deployment run "crm-nightly/crm-0100"</span>                 <span class="c"># รัน CRM ทันที</span>
-<span class="k">prefect deployment run "crm-nightly/crm-0100" -p start=gold</span>   <span class="c"># เริ่มที่ gold</span>
-<span class="k">prefect flow-run cancel &lt;ID&gt;</span>                                  <span class="c"># หยุดรอบที่กำลังรัน</span></pre></div>
-</section>
-
-<!-- ───────────────────────────── ไฟล์ ───────────────────────────── -->
-<section id="files">
-  <div class="head"><h2>ไฟล์ทั้งหมด</h2><p class="muted">3 ที่: โค้ดของเรา · สคริปต์ที่ถูกสั่งรัน · ข้อมูลของ Prefect เอง</p></div>
-<div class="tree"><span class="c">D:\SSOT_TEST  →  ทางลัด (junction) ไปที่ C:\Projects\my-first-project\SSOT_TEST  (อยู่ใน git)</span>
-├─ 02_code\
-│  ├─ <span class="f">orchestration\</span>               <span class="c">← Prefect ทั้งหมดอยู่ที่นี่</span>
-│  │  ├─ <span class="f">flows.py</span>                  <span class="c">งาน · ลำดับขั้น · ตารางเวลา · ผู้รับอีเมล (CRM_MAIL) · คำอธิบายขั้นในอีเมล   ← แก้ที่นี่</span>
-│  │  ├─ <span class="f">steps.py</span>                  <span class="c">run / try_run · retry · ล็อก · หน้าตาอีเมล · ส่ง Outlook · อีเมลเตือน</span>
-│  │  ├─ <span class="f">automations.py</span>            <span class="c">กติกาเตือน 4 ข้อ · เกณฑ์ STUCK_MIN / LATE_MIN</span>
-│  │  ├─ start_server.bat          <span class="c">เปิด server · มีรหัส = เปิดให้ LAN</span>
-│  │  ├─ start_serve.bat           <span class="c">รอ server แล้วรัน flows.py serve</span>
-│  │  ├─ setup_autostart.ps1       <span class="c">ตั้งให้ 2 ไฟล์บนเปิดเองตอน login (ยังไม่ได้รัน)</span>
-│  │  ├─ README.md · prefect_guide.html   <span class="c">คู่มือ</span>
-│  │  └─ assets\logocom7.png       <span class="c">โลโก้ในอีเมล</span>
-│  ├─ bronze\crm\nightly.py · config.py     <span class="c">ขั้น bronze (ตารางที่ดึง · ขนาดก้อน)</span>
-│  ├─ silver\crm\run_clean.py · run_silver.py · pipeline.py (ล็อก pipeline:ssot)
-│  └─ gold\run_gold.py · build_mkt_map.py
-├─ migrate_oper_ufund\              <span class="c">สคริปต์ UFUND 3 ชุด</span>
-└─ switch_to_repo.ps1              <span class="c">ใช้ไปแล้วครั้งเดียว (ทำทางลัด D:\ → git)</span>
-
-<span class="c">C:\Users\&lt;คุณ&gt;\.prefect\           ← ข้อมูลของ Prefect (ไม่อยู่ใน git · ห้ามลบ)</span>
-├─ prefect.db  (+ -wal, -shm)      <span class="c">deployment · ตารางเวลา · ประวัติทุกรอบ · log · กติกาเตือน</span>
-└─ profiles.toml                   <span class="c">PREFECT_API_URL = http://127.0.0.1:4200/api</span>
-
-<span class="c">C:\Users\&lt;คุณ&gt;\anaconda3\Lib\site-packages\prefect\   ← ตัวโปรแกรม Prefect 3.9.6 (ติดตั้งมา ไม่ได้แก้)</span></div>
-</section>
-
-<!-- ───────────────────────────── config ───────────────────────────── -->
-<section id="config">
-  <div class="head"><h2>ค่าตั้ง (config)</h2><p class="muted">รหัสผ่านทุกตัวอยู่ใน environment variable ของ user เท่านั้น ไม่มีในไฟล์หรือ git · ตั้ง/ดูด้วย PowerShell <code>[Environment]::SetEnvironmentVariable('ชื่อ','ค่า','User')</code> แล้วเปิดหน้าต่างใหม่</p></div>
-  <div class="tbl"><table>
-    <thead><tr><th>ชื่อ</th><th class="wrap">ใช้ทำอะไร</th><th class="wrap">ใครใช้</th></tr></thead>
-    <tbody>
-      <tr class="sub"><td colspan="3">Environment variable · Prefect</td></tr>
-      <tr><td><code>PREFECT_SERVER_API_AUTH_STRING</code></td><td class="wrap"><code>admin:รหัส</code> → หน้า login + เปิดให้ LAN</td><td class="wrap">start_server.bat / server</td></tr>
-      <tr><td><code>PREFECT_API_AUTH_STRING</code></td><td class="wrap">ค่าเดียวกัน ให้ serve และคำสั่ง prefect ต่อ server ที่มีรหัสได้</td><td class="wrap">serve · automations.py · CLI</td></tr>
-      <tr class="sub"><td colspan="3">Environment variable · ฐานข้อมูล (สคริปต์เดิมใช้)</td></tr>
-      <tr><td><code>SSOT_TEST_USER</code> · <code>SSOT_TEST_PWD</code></td><td class="wrap">เครื่อง 250 (ปลายทาง) · <code>SSOT_TEST_SERVER</code> / <code>SSOT_TEST_DB</code> ไม่ตั้ง = ค่าเริ่มต้น</td><td class="wrap">ทุกขั้น CRM · ล็อก</td></tr>
-      <tr><td><code>CRM_USER</code> · <code>CRM_PWD</code></td><td class="wrap">CRM MySQL (อ่านอย่างเดียว) · <code>CRM_SERVER</code> / <code>CRM_PORT</code></td><td class="wrap">bronze</td></tr>
-      <tr><td><code>K2_USER</code> · <code>K2_PWD</code></td><td class="wrap">K2 SQL Server · <code>K2_SERVER</code> / <code>K2_DB</code></td><td class="wrap">UFUND</td></tr>
-      <tr><td><code>ODBC_DRIVER</code></td><td class="wrap">ไม่ตั้ง = ODBC Driver 18 for SQL Server</td><td class="wrap">ทุกตัวที่ต่อ SQL Server</td></tr>
-      <tr><td><code>MAIL_USER</code> · <code>MAIL_APP_PASSWORD</code> · <code>MAIL_TO</code></td><td class="wrap">อีเมลสำรองผ่าน Gmail · <b>ตอนนี้ไม่ใช้</b> (CRM ส่งผ่าน Outlook)</td><td class="wrap">steps.mail_send</td></tr>
-      <tr class="sub"><td colspan="3">ในโค้ด (แก้ไฟล์ → ผลรอบถัดไป · เปลี่ยนเวลา/เพิ่มงาน ต้องเปิด serve ใหม่)</td></tr>
-      <tr><td><code>flows.py · CRM_STEPS</code></td><td class="wrap">ขั้นของ CRM และลำดับ · สคริปต์ + argument</td><td class="wrap">crm_flow</td></tr>
-      <tr><td><code>flows.py · CRM_STEP_INFO</code></td><td class="wrap">คำอธิบายแต่ละขั้นในอีเมล (จาก → ไป · ทำอะไร)</td><td class="wrap">อีเมลผล</td></tr>
-      <tr><td><code>flows.py · CRM_MAIL</code></td><td class="wrap">ส่งทางไหน · จากใคร · ถึงใคร</td><td class="wrap">อีเมลผล + เตือน</td></tr>
-      <tr><td><code>flows.py · serve_all()</code></td><td class="wrap">ตารางเวลา <code>cron("0 1 * * *")</code> ต่องาน</td><td class="wrap">serve</td></tr>
-      <tr><td><code>flows.py · retries=2</code></td><td class="wrap">ลองใหม่กี่ครั้งต่อขั้น</td><td class="wrap">crm_flow</td></tr>
-      <tr><td><code>steps.py · RETRY_WAIT_SEC</code></td><td class="wrap">รอก่อนลองใหม่ (120 วินาที)</td><td class="wrap">run()</td></tr>
-      <tr><td><code>automations.py · STUCK_MIN · LATE_MIN · JOBS</code></td><td class="wrap">180 นาที · 30 นาที · งานที่เฝ้า</td><td class="wrap">รัน <code>python automations.py</code> หลังแก้</td></tr>
-      <tr><td><code>bronze\crm\config.py</code></td><td class="wrap">ตาราง CRM ที่ดึง · คอลัมน์ CDC · ขนาดก้อน 50,000</td><td class="wrap">bronze</td></tr>
-      <tr class="sub"><td colspan="3">Prefect · Windows</td></tr>
-      <tr><td><code>profiles.toml · PREFECT_API_URL</code></td><td class="wrap"><code>http://127.0.0.1:4200/api</code> · ไม่ตั้ง = การรันไปเข้า server ชั่วคราว ไม่โผล่ในเว็บ</td><td class="wrap">ทุกอย่าง</td></tr>
-      <tr><td>Firewall <code>Prefect UI 4200 (LAN)</code></td><td class="wrap">ให้เครื่องใน Wi-Fi วงเดียวกันเข้าหน้าเว็บ</td><td class="wrap">Windows</td></tr>
-      <tr><td>Task Scheduler</td><td class="wrap">งานเก่า <code>SSOT pipeline crm</code> / <code>SSOT migrate crm</code> <b>ปิดอยู่</b> · <code>Prefect server</code> / <code>Prefect serve</code> ยังไม่ได้ตั้ง</td><td class="wrap">Windows</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<!-- ───────────────────────────── git ───────────────────────────── -->
 <section id="git">
-  <div class="head"><h2>โค้ดอยู่ใน git</h2><p class="muted">ตั้งแต่ 3 ธ.ค. 2026 · repo <code>com7-project</code> โฟลเดอร์ <code>SSOT_TEST/</code></p></div>
-  <div class="two">
-    <div class="card"><h3>อยู่ตรงไหน</h3>
-      <ul class="ticks">
-        <li>ตัวจริง: <code>C:\Projects\my-first-project\SSOT_TEST\</code></li>
-        <li><code>D:\SSOT_TEST</code> เป็นทางลัด (junction) ชี้ไปที่นั่น · path เดิมทุกตัวใช้ได้เหมือนเดิม</li>
-        <li>สำรองก่อนย้าย: <code>D:\SSOT_TEST_old_20261203</code> (ลบได้เมื่อมั่นใจ)</li>
-        <li>ไม่เข้า git: <code>_out\</code> · <code>logs\</code> (มีข้อมูลลูกค้าจริง) · รหัสผ่าน</li>
-      </ul></div>
-    <div class="card"><h3>ข้อควรระวัง</h3>
-      <ul class="ticks">
-        <li><b>โค้ดที่รันตอนตี 1 = ไฟล์ใน repo ตอนนั้น</b> · เปิด branch <code>main</code> ค้างไว้เสมอ</li>
-        <li>ห้าม <code>git clean -fdx</code> ในโฟลเดอร์ repo (ลบ log และไฟล์ที่ไม่ได้อยู่ใน git)</li>
-        <li>แก้โค้ดแล้ว: ลองรันมือ 1 รอบ → commit → push</li>
-      </ul></div>
-  </div>
+  <div class="head"><h2>โค้ดกับ git</h2><p>ตั้งแต่ 3 ธ.ค. 2026 โค้ดทั้งหมดของ SSOT เก็บใน git เพื่อให้ย้อนกลับได้ถ้าแก้ผิด และส่งต่อให้คนอื่นติดตั้งได้</p></div>
+  <ul class="ticks">
+    <li>ไฟล์จริงอยู่ที่ <code>C:\Projects\my-first-project\SSOT_TEST\</code> ส่วน <code>D:\SSOT_TEST</code> เป็นทางลัดที่ชี้ไปที่นั่น โปรแกรมทุกตัวจึงยังใช้ที่อยู่เดิมได้</li>
+    <li>ข้อมูลผลลัพธ์ (โฟลเดอร์ <code>_out</code>) และบันทึก (<code>logs</code>) ไม่เข้า git เพราะมีข้อมูลลูกค้าจริง รหัสผ่านก็ไม่เข้า git</li>
+    <li><b>สิ่งที่ต้องระวัง:</b> โค้ดที่ Prefect รันตอนตีหนึ่ง คือไฟล์ในโฟลเดอร์ git ตอนนั้น ถ้าสลับไปใช้ branch อื่นในโฟลเดอร์ <code>my-first-project</code> โค้ดที่รันคืนนั้นจะเปลี่ยนไปด้วย ให้เปิด branch <code>main</code> ไว้เสมอ</li>
+    <li>แก้โค้ดแล้ว ให้ลองรันด้วยมือหนึ่งครั้ง แล้วค่อย commit และ push</li>
+  </ul>
 </section>
 
-<!-- ───────────────────────────── เพิ่มงาน ───────────────────────────── -->
-<section id="add">
-  <div class="head"><h2>เพิ่ม / แก้งาน</h2><p class="muted">แก้ไฟล์เดียวคือ <code>flows.py</code></p></div>
-  <ol class="steps">
-    <li><h3>สคริปต์ต้องรันเดี่ยวได้</h3><p><code>python xxx.py</code> สำเร็จจบ exit 0 · ล้มให้ <code>sys.exit(1)</code> · รหัสผ่านอ่านจาก env</p></li>
-    <li><h3>เพิ่ม flow ในหมวด 2 ของ <code>flows.py</code></h3><p>1 บรรทัด = 1 ขั้น · <code>run</code> ต้องผ่าน · <code>try_run</code> ล้มได้แล้วทำต่อ · มีแม่แบบคอมเมนต์ไว้ในไฟล์</p>
-      <div class="term"><div class="bar"><span>flows.py · หมวด 2</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">@flow</span>(name="my-job")
-def my_flow():
-    run("ขั้น 1", code(r"โฟลเดอร์\step1.py"))
-    run("ขั้น 2", code(r"โฟลเดอร์\step2.py"), "--option", "x", retries=2)
-    try_run("ขั้น 3", code(r"โฟลเดอร์\step3.py"))</pre></div></li>
-    <li><h3>ใส่ตารางเวลาในหมวด 3 (<code>serve_all()</code>)</h3>
-      <div class="term"><div class="bar"><span>flows.py · หมวด 3</span><button class="copy" type="button">คัดลอก</button></div><pre>my_flow.to_deployment(name="my-job-0700", schedules=[cron("0 7 * * *")]),</pre></div></li>
-    <li><h3>เปิด serve ใหม่</h3><p>ปิดหน้าต่าง "Prefect serve" แล้วดับเบิลคลิก <code>start_serve.bat</code> · งานใหม่ขึ้นในเมนู Deployments · ถ้าอยากให้เตือนด้วย เพิ่มชื่อ flow ใน <code>automations.py · JOBS</code> แล้วรัน <code>python automations.py</code></p></li>
-  </ol>
-  <div class="two">
-    <div class="tbl"><table>
-      <thead><tr><th>cron</th><th>แปลว่า</th></tr></thead>
-      <tbody>
-        <tr><td><code>0 1 * * *</code></td><td>ตี 1 ทุกวัน</td></tr>
-        <tr><td><code>30 6 * * 1-5</code></td><td>06:30 จันทร์–ศุกร์</td></tr>
-        <tr><td><code>0 7 * * 1</code></td><td>วันจันทร์ 07:00</td></tr>
-        <tr><td><code>*/30 * * * *</code></td><td>ทุก 30 นาที</td></tr>
-        <tr><td><code>0 2 1 * *</code></td><td>ตี 2 วันที่ 1 ทุกเดือน</td></tr>
-      </tbody>
-    </table></div>
-    <div class="card"><h3>แก้ที่ใช้บ่อย</h3>
-      <ul class="ticks">
-        <li><b>เปลี่ยนเวลา</b>: แก้ <code>cron(…)</code> ใน <code>serve_all()</code> → เปิด serve ใหม่</li>
-        <li><b>เพิ่มผู้รับอีเมล</b>: แก้ <code>CRM_MAIL["to"]</code> → ไม่ต้องเปิดใหม่</li>
-        <li><b>หยุดชั่วคราว</b>: Deployments → ปิดสวิตช์ Schedule</li>
-        <li><b>เกณฑ์เตือน</b>: แก้ <code>automations.py</code> → <code>python automations.py</code></li>
-      </ul>
-      <p class="muted">ลำดับช่อง cron: นาที · ชั่วโมง · วันที่ · เดือน · วันในสัปดาห์ · เวลาไทยเสมอ</p></div>
-  </div>
+<section id="access">
+  <div class="head"><h2>ให้คนอื่นเข้าดู</h2><p>ตอนนี้ตั้งไว้แล้ว เพื่อนร่วมงานที่ต่อ Wi-Fi วงเดียวกับเครื่องนี้ เปิดหน้าเว็บ Prefect ได้</p></div>
+  <ul class="ticks">
+    <li>ลิงก์คือ <code>http://&lt;IP ของเครื่องนี้&gt;:4200</code> หน้าต่าง "Prefect server" จะพิมพ์ลิงก์บอกตอนเปิด IP อาจเปลี่ยนได้เพราะเครื่องต่อ Wi-Fi</li>
+    <li>เข้าด้วยชื่อผู้ใช้ <code>admin</code> และรหัสผ่านที่ตั้งไว้ ทุกคนใช้รหัสเดียวกัน และทุกคนที่มีรหัสกดสั่งรันหรือหยุดงานได้ จึงควรให้เฉพาะคนในทีม</li>
+    <li>เครื่องที่ต่อเครือข่ายวงอื่น เช่น ต่อสายแลนคนละวง จะเข้าไม่ได้ เพราะ firewall เปิดให้เฉพาะวงเดียวกัน</li>
+    <li>การเชื่อมต่อไม่เข้ารหัส อย่าใช้รหัสผ่านเดียวกับระบบอื่น</li>
+  </ul>
+  <details><summary>วิธีปิดการเข้าจากเครื่องอื่น</summary>
+    <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre>[Environment]::SetEnvironmentVariable('PREFECT_SERVER_API_AUTH_STRING',$null,'User')
+[Environment]::SetEnvironmentVariable('PREFECT_API_AUTH_STRING',$null,'User')
+<span class="c"># ใน PowerShell แบบ Administrator</span>
+Remove-NetFirewallRule -DisplayName 'Prefect UI 4200 (LAN)'</pre></div>
+    <p>แล้วปิดหน้าต่าง Prefect ทั้งสองบานและเปิดใหม่ หน้าเว็บจะกลับไปเข้าได้เฉพาะเครื่องนี้และไม่ถามรหัส</p></details>
+  <details><summary>เปิดเองตอน login (ยังไม่ได้ทำ)</summary>
+    <p>ถ้าไม่อยากดับเบิลคลิกเปิด Prefect เองทุกครั้งที่เปิดเครื่อง รันคำสั่งนี้ครั้งเดียว Windows จะเปิดหน้าต่าง Prefect ทั้งสองให้เองทุกครั้งที่ login หลังตั้งแล้วห้ามดับเบิลคลิกเปิดเองอีก เพราะจะได้สองชุดซ้อนกัน</p>
+    <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre>powershell -ExecutionPolicy Bypass -File D:\SSOT_TEST\02_code\orchestration\setup_autostart.ps1</pre></div></details>
 </section>
 
-<!-- ───────────────────────────── ฟังก์ชัน ───────────────────────────── -->
-<section id="func">
-  <div class="head"><h2>ฟังก์ชันทั้งหมด</h2><p class="muted">3 กลุ่ม: ของ Prefect · ของ <code>steps.py</code> (เครื่องมือเรา) · ของ <code>flows.py</code> (งานเรา)</p></div>
-  <h3>ของ Prefect</h3>
-  <div class="tbl"><table>
-    <thead><tr><th>ฟังก์ชัน</th><th>ทำอะไร</th></tr></thead>
-    <tbody>
-      <tr><td><code>@flow(name=...)</code></td><td class="wrap">ฟังก์ชันนี้ = งาน 1 ชุด · เรียกตรง ๆ = รัน 1 รอบ</td></tr>
-      <tr><td><code>@task(...)</code></td><td class="wrap">ฟังก์ชันนี้ = 1 ขั้น (เราใช้ตัวเดียวใน steps.py)</td></tr>
-      <tr><td><code>.with_options(retries=, retry_delay_seconds=)</code></td><td class="wrap">ก๊อป task แล้วตั้งให้ลองใหม่</td></tr>
-      <tr><td><code>get_run_logger()</code></td><td class="wrap">เขียน log ขึ้นเว็บ</td></tr>
-      <tr><td><code>flow.to_deployment(name, schedules, parameters)</code></td><td class="wrap">งาน + เวลา + ค่าตั้งต้น</td></tr>
-      <tr><td><code>serve(d1, d2, ...)</code></td><td class="wrap">ลงทะเบียนแล้วรอรันตามเวลา</td></tr>
-    </tbody>
-  </table></div>
-  <h3>ของ <code>steps.py</code></h3>
-  <div class="tbl"><table>
-    <thead><tr><th>ฟังก์ชัน</th><th>ทำอะไร</th></tr></thead>
-    <tbody>
-      <tr><td><code>run(ชื่อ, สคริปต์, *arg, retries=0)</code></td><td class="wrap">1 ขั้น <b>ต้องผ่าน</b> · ล้ม → ลองใหม่ (ห่าง 2 นาที) → ยังล้ม = flow หยุด</td></tr>
-      <tr><td><code>try_run(ชื่อ, สคริปต์, *arg)</code></td><td class="wrap">1 ขั้น <b>ล้มได้</b> · คืน True / False · เก็บ error ไว้ใน <code>LAST_FAIL</code></td></tr>
-      <tr><td><code>code(path)</code> · <code>ufund(path)</code></td><td class="wrap">path เต็มใต้ 02_code · migrate_oper_ufund</td></tr>
-      <tr><td><code>cron(expr)</code></td><td class="wrap">ตารางเวลา cron เวลาไทย</td></tr>
-      <tr><td><code>with crm_lock() as got:</code></td><td class="wrap">ล็อก <code>pipeline:ssot</code> บน 250 · <code>got=False</code> = มีรอบอื่นรันอยู่</td></tr>
-      <tr><td><code>report_start()</code> · <code>report_send(งาน, สถานะ, หมายเหตุ, …, mail=)</code></td><td class="wrap">เริ่มจับเวลา · สร้างและส่งอีเมลผล</td></tr>
-      <tr><td><code>alert_send(ชนิด, run_id, …)</code></td><td class="wrap">อีเมลเตือน (crashed · stuck · late · failed · test)</td></tr>
-      <tr><td><code>mail_send_outlook(…)</code> · <code>mail_send(…)</code></td><td class="wrap">ส่งผ่าน Outlook · ผ่าน Gmail (สำรอง)</td></tr>
-    </tbody>
-  </table></div>
-  <h3>ของ <code>flows.py</code></h3>
-  <div class="tbl"><table>
-    <thead><tr><th>ฟังก์ชัน</th><th>ชื่อในเว็บ</th><th>เรียกเอง</th></tr></thead>
-    <tbody>
-      <tr><td><code>check_flow(notify=False)</code></td><td><code>crm-check</code></td><td><code>python flows.py check [--mail]</code></td></tr>
-      <tr><td><code>crm_flow(start="bronze", notify=True)</code></td><td><code>crm-nightly</code></td><td><code>python flows.py crm [--from …] [--no-mail]</code></td></tr>
-      <tr><td><code>ufund_flow(quick=False)</code></td><td><code>ufund-nightly</code></td><td><code>python flows.py ufund [--quick]</code></td></tr>
-      <tr><td><code>alert_flow(kind, run_id, …)</code></td><td><code>pipeline-alert</code></td><td><code>python flows.py alert --kind test</code></td></tr>
-      <tr><td><code>serve_all()</code></td><td class="muted">–</td><td><code>python flows.py serve</code></td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<!-- ───────────────────────────── autostart ───────────────────────────── -->
-<section id="auto">
-  <div class="head"><h2>เปิดเองตอน login <span class="todo">ยังไม่ได้ทำ</span></h2><p class="muted">ตั้ง Task Scheduler 2 ตัว ให้เปิด server กับ serve เองทุกครั้งที่ login · ไม่ต้องสิทธิ์ admin · ทำครั้งเดียว</p></div>
-  <div class="term"><div class="bar"><span>PowerShell</span><button class="copy" type="button">คัดลอก</button></div><pre><span class="k">powershell -ExecutionPolicy Bypass -File D:\SSOT_TEST\02_code\orchestration\setup_autostart.ps1</span>
-<span class="c"># ยกเลิก: ต่อท้ายด้วย -Remove</span></pre></div>
-  <div class="tip"><b>หลังตั้งแล้ว อย่าดับเบิลคลิก .bat เองอีก</b><span>ไม่งั้นจะได้ 2 ชุดซ้อนกัน · เครื่องต้องเปิดและ login อยู่ตอนตี 1 · เสียบสาย LAN ดีกว่า Wi-Fi</span></div>
-</section>
-
-<!-- ───────────────────────────── แก้ปัญหา ───────────────────────────── -->
 <section id="fix">
-  <div class="head"><h2>แก้ปัญหา</h2></div>
+  <div class="head"><h2>ตารางแก้ปัญหา</h2></div>
   <div class="tbl"><table>
-    <thead><tr><th>อาการ</th><th>สาเหตุ / ทำไง</th></tr></thead>
+    <thead><tr><th>อาการ</th><th>สาเหตุและวิธีแก้</th></tr></thead>
     <tbody>
-      <tr><td class="wrap">เช้าไม่มีอีเมลผล CRM</td><td class="wrap">ดูเมนู Runs: ไม่มีรอบตี 1 = serve ไม่ได้เปิด / เครื่องดับ · รอบ Completed แต่ไม่มีเมล = ดู Outbox ของ Outlook และบรรทัด <code>e-mail:</code> ท้าย log</td></tr>
-      <tr><td class="wrap">งานรันซ้ำ 2 รอบ / หน้าต่าง Prefect มี 4 บาน</td><td class="wrap">เปิด Prefect ซ้อน 2 ชุด → ปิดทุกบาน แล้วเปิด start_server.bat · start_serve.bat อย่างละครั้ง</td></tr>
-      <tr><td class="wrap"><code>Port 4200 is already in use</code></td><td class="wrap">มี server เปิดอยู่แล้ว ใช้ตัวนั้น หรือปิดตัวเก่าก่อน</td></tr>
-      <tr><td class="wrap">เปิดเว็บแล้วถามรหัส</td><td class="wrap">ตั้งรหัสไว้ (ดู <a href="#start">เปิดระบบ</a>) · user = <code>admin</code></td></tr>
-      <tr><td class="wrap">serve ขึ้น 401 / เข้า server ไม่ได้</td><td class="wrap">ตั้ง <code>PREFECT_SERVER_API_AUTH_STRING</code> แต่ <code>PREFECT_API_AUTH_STRING</code> ไม่ตรงกัน → ตั้งให้เป็นค่าเดียวกัน แล้วเปิดหน้าต่างใหม่</td></tr>
-      <tr><td class="wrap">เครื่องอื่นเปิดลิงก์ไม่ได้</td><td class="wrap">ยังไม่ได้เปิด server ใหม่หลังตั้งรหัส · firewall ไม่ได้เปิด · อยู่คนละ Wi-Fi · IP เปลี่ยน (ดูหน้าต่าง server)</td></tr>
-      <tr><td class="wrap">เมนู Deployments ว่าง / รอบขึ้น <span class="st s-late">Late</span></td><td class="wrap">หน้าต่าง serve ไม่ได้เปิด → เปิดแล้วรอบที่ค้างจะรันเอง</td></tr>
-      <tr><td class="wrap">ขึ้น <code>Starting temporary server</code></td><td class="wrap">ไม่ได้ตั้ง <code>PREFECT_API_URL</code> → <code>prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api</code></td></tr>
-      <tr><td class="wrap">log มี <code>08S01</code> / <code>Communication link failure</code></td><td class="wrap">เน็ตไปเครื่อง 250 หลุด · ขั้นนั้นลองใหม่เอง 2 ครั้ง · ยังล้ม เช็กเน็ตแล้วรันต่อจากขั้นนั้น</td></tr>
-      <tr><td class="wrap">UFUND <code>Login timeout expired</code> ไป 43.254.133.123</td><td class="wrap">ต่อเครื่อง K2 ไม่ได้ (3 ธ.ค. ยังต่อไม่ได้) · ถามเจ้าของ K2 · คืนถัดไปลองเอง</td></tr>
-      <tr><td class="wrap"><code>มี pipeline อีกชุดรันอยู่</code> / ผล Skipped</td><td class="wrap">มีรอบอื่นถือล็อก pipeline:ssot (รันมือค้างไว้) · รอให้จบ</td></tr>
-      <tr><td class="wrap">เปลี่ยนชื่อ/ย้ายโฟลเดอร์ไม่ได้ (Access denied)</td><td class="wrap">มีหน้าต่าง cmd / Terminal ค้างอยู่ในโฟลเดอร์นั้น → ปิดก่อน</td></tr>
+      <tr><td>เช้านี้ไม่มีอีเมลผล CRM</td><td>เปิดเมนู Runs ถ้าไม่มีรอบเมื่อคืน แปลว่า Prefect ไม่ได้เปิดหรือเครื่องดับ ให้เปิด Prefect ใหม่ ถ้ามีรอบและผ่าน แต่ไม่มีอีเมล ให้ดูกล่อง Outbox ของ Outlook และบรรทัดที่ขึ้นต้นด้วย <code>e-mail:</code> ท้ายบันทึกของรอบนั้น</td></tr>
+      <tr><td>มีหน้าต่าง Prefect มากกว่าสองบาน หรืองานรันซ้ำ</td><td>เปิด Prefect ซ้อนกันสองชุด ปิดหน้าต่าง Prefect ทุกบาน แล้วเปิด <code>start_server.bat</code> และ <code>start_serve.bat</code> อย่างละครั้ง</td></tr>
+      <tr><td>หน้าต่าง server ขึ้น <code>Port 4200 is already in use</code></td><td>มี server เปิดอยู่แล้ว ปิดหน้าต่างใหม่นี้ไปได้</td></tr>
+      <tr><td>รอบขึ้นสถานะ Late</td><td>ถึงเวลาแล้วแต่หน้าต่าง "Prefect serve" ไม่ได้เปิด เปิดแล้วรอบที่ค้างจะเริ่มเอง</td></tr>
+      <tr><td>เมนู Deployments ว่าง</td><td>หน้าต่าง "Prefect serve" ไม่ได้เปิด</td></tr>
+      <tr><td>บันทึกมีคำว่า <code>Communication link failure</code></td><td>เน็ตไปเครื่อง 250 หลุด Prefect ลองใหม่ให้แล้ว ถ้ายังล้ม เช็กเน็ตแล้วสั่งรันใหม่จากขั้นที่ล้ม</td></tr>
+      <tr><td>UFUND มีคำว่า <code>Login timeout expired</code></td><td>ต่อเครื่อง K2 ไม่ได้ ต้องแจ้งเจ้าของเครื่อง K2</td></tr>
+      <tr><td>อีเมลขึ้น Skipped หรือบันทึกบอกว่ามีอีกชุดรันอยู่</td><td>มีงานแบบเดียวกันรันค้างอยู่ เช่น มีคนสั่งด้วยมือ รอให้จบก่อน</td></tr>
+      <tr><td>หน้าต่าง serve ขึ้นรหัส 401</td><td>ค่า <code>PREFECT_API_AUTH_STRING</code> ไม่ตรงกับ <code>PREFECT_SERVER_API_AUTH_STRING</code> ตั้งให้ตรงกัน แล้วเปิดหน้าต่างใหม่</td></tr>
+      <tr><td>เครื่องอื่นเปิดหน้าเว็บไม่ได้</td><td>อยู่คนละ Wi-Fi หรือ IP ของเครื่องเปลี่ยน ให้ดูลิงก์ใหม่ที่หน้าต่าง "Prefect server"</td></tr>
+      <tr><td>เปลี่ยนชื่อหรือย้ายโฟลเดอร์ไม่ได้ (Access denied)</td><td>มีหน้าต่าง cmd หรือ Terminal เปิดค้างอยู่ในโฟลเดอร์นั้น ปิดก่อนแล้วลองใหม่</td></tr>
     </tbody>
   </table></div>
 </section>
 
-<footer>อธิบายไฟล์ใน <code>D:\SSOT_TEST\02_code\orchestration\</code> (flows.py · steps.py · automations.py · start_server.bat · start_serve.bat · setup_autostart.ps1 · README.md) · Prefect 3.9.6 · ปรับปรุง 3 ธ.ค. 2026</footer>
+<footer>คู่มือนี้อธิบายระบบใน <code>D:\SSOT_TEST\02_code\orchestration\</code> · Prefect 3.9.6 · ปรับปรุง 3 ธ.ค. 2026</footer>
 </main>
 </div>
 
