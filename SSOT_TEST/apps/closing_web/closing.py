@@ -65,10 +65,11 @@ def _iso(v):
 
 # ── ข้อมูลสัญญา ─────────────────────────────────────────────────────
 def _connect():
+    """บัญชีอ่านอย่างเดียวของเว็บนี้ (ไม่ใช้บัญชี pipeline ที่เขียนได้) · รหัสอ่านจาก env เท่านั้น"""
     import pyodbc
-    user, pwd = os.environ.get("SSOT_TEST_USER"), os.environ.get("SSOT_TEST_PWD")
-    if not (user and pwd):
-        raise RuntimeError("ยังไม่ได้ตั้ง env SSOT_TEST_USER / SSOT_TEST_PWD บนเครื่องนี้")
+    user, pwd = os.environ.get("CLOSING_DB_USER", "AI-36613"), os.environ.get("CLOSING_DB_PWD")
+    if not pwd:
+        raise RuntimeError("ยังไม่ได้ตั้งรหัสฐานข้อมูล (env CLOSING_DB_PWD) บนเครื่องนี้")
     return pyodbc.connect(f"DRIVER={{{DRIVER}}};SERVER={SERVER};DATABASE={DATABASE};UID={user};PWD={pwd};"
                           "TrustServerCertificate=yes;ApplicationIntent=ReadOnly;", timeout=15, autocommit=True)
 

@@ -8,6 +8,7 @@ app.py — เว็บออกหนังสือปิดสัญญา: �
   POST /api/pdf               {items: [{date, contract_no, customer_name, contract_date, last_paid}]} → PDF
 
 รัน: run_local.bat (เครื่องนี้เท่านั้น) · run_lan.bat (ให้เครื่องอื่นในออฟฟิศเข้า ต้องตั้ง CLOSING_USER / CLOSING_PASS)
+ฐานข้อมูล: บัญชีอ่านอย่างเดียว AI-36613 (env CLOSING_DB_USER / CLOSING_DB_PWD) — ไม่ใช้บัญชี pipeline
 บันทึกการออกหนังสือ: logs\\YYYY-MM.csv (เวลา · ผู้ใช้ · IP · เลขสัญญา · จำนวน) — ไม่เก็บชื่อลูกค้า ไม่เก็บไฟล์ PDF
 """
 import base64

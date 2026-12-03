@@ -30,7 +30,8 @@
 ## ค่าตั้ง (environment variable)
 | ชื่อ | ใช้ทำอะไร |
 |---|---|
-| `SSOT_TEST_USER` `SSOT_TEST_PWD` | บัญชีอ่านเครื่อง 250 (ตัวเดียวกับ pipeline SSOT) · ต้องมี |
+| `CLOSING_DB_PWD` | รหัสของบัญชีฐานข้อมูล `AI-36613` (อ่านอย่างเดียว ฐาน Public-Zone) · **ต้องมี** |
+| `CLOSING_DB_USER` | ไม่ตั้ง = `AI-36613` |
 | `CLOSING_USER` `CLOSING_PASS` | login ของหน้าเว็บ · **ต้องตั้งก่อนใช้ `run_lan.bat`** เพราะหน้าเว็บแสดงชื่อลูกค้า |
 | `CLOSING_SOFFICE` | path ของ `soffice.exe` = แปลง PDF ด้วย LibreOffice แทน Microsoft Word |
 | `SSOT_TEST_SERVER` · `ODBC_DRIVER` · `PORT` · `CLOSING_TEMPLATE` | ไม่ตั้ง = ค่าเริ่มต้น |
