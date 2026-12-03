@@ -22,6 +22,7 @@ from urllib.parse import quote
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 import closing
 
@@ -30,6 +31,7 @@ LOG_DIR = Path(os.environ.get("CLOSING_LOG_DIR", HERE / "logs"))
 AUTH = (os.environ.get("CLOSING_USER"), os.environ.get("CLOSING_PASS"))
 
 app = FastAPI(title="ออกหนังสือปิดสัญญา", docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/assets", StaticFiles(directory=HERE / "web" / "assets"), name="assets")     # โลโก้ UFUN
 
 
 def _user(request: Request) -> str:
