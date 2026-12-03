@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/chat.css">
 <link rel="stylesheet" href="css/charts.css">
 <link rel="stylesheet" href="css/gi.css">
@@ -17,22 +18,29 @@
 <body class="gi">
 <header class="gi-top">
   <a class="gi-brand" href="gi.html">
-    <img src="assets/images/ev7logo.png" alt="" width="30" height="30">
+    <img src="assets/images/ev7logo.png" alt="" width="32" height="32">
     <span><b>GI Sales Pulse</b><small id="synced">กำลังโหลด…</small></span>
   </a>
-  <nav class="gi-period" aria-label="ช่วงเวลา">
-    <div class="seg" id="presets" role="group">
+  <nav class="apps" aria-label="หน้า">
+    <a href="index.html">แผนที่แท็กซี่</a>
+    <a href="gi.html" aria-current="page">ยอดขาย GI</a>
+  </nav>
+  <div class="gi-period" role="group" aria-label="ช่วงเวลา">
+    <div class="seg" id="presets">
       <button type="button" data-days="30">30 วัน</button>
       <button type="button" data-days="90" aria-pressed="true">90 วัน</button>
       <button type="button" data-days="ytd">ปีนี้</button>
       <button type="button" data-days="365">12 เดือน</button>
       <button type="button" data-days="all">ทั้งหมด</button>
     </div>
-    <label class="gi-date"><span>จาก</span><input type="date" id="dFrom"></label>
-    <label class="gi-date"><span>ถึง</span><input type="date" id="dTo"></label>
-  </nav>
-  <a class="gi-link" href="index.html">แผนที่แท็กซี่</a>
-  <button type="button" class="ask-btn" id="askBtn" aria-controls="chat" aria-expanded="true">ถาม AI</button>
+    <label class="gi-date"><span class="sr">จาก</span><input type="date" id="dFrom" aria-label="จากวันที่"></label>
+    <span class="gi-dash" aria-hidden="true">–</span>
+    <label class="gi-date"><span class="sr">ถึง</span><input type="date" id="dTo" aria-label="ถึงวันที่"></label>
+  </div>
+  <button type="button" class="ask-btn" id="askBtn" aria-controls="chat" aria-expanded="true">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+    ถาม AI <kbd>/</kbd>
+  </button>
 </header>
 
 <div class="gi-shell">
@@ -43,12 +51,12 @@
         <p id="pSub" class="muted">กำลังโหลด…</p>
       </div>
       <div class="gi-tools">
-        <span class="muted small">ลาก ⠿ เพื่อย้าย · กด ¼ ½ เพื่อปรับขนาด</span>
-        <button type="button" class="tool-btn" id="libBtn">＋ เพิ่ม/ซ่อนกราฟ</button>
+        <span class="muted small hint">ลาก ⠿ เพื่อย้าย · กด ½ เพื่อปรับขนาด</span>
+        <button type="button" class="tool-btn" id="libBtn">＋ เพิ่มกราฟ</button>
         <button type="button" class="tool-btn ghost" id="resetBtn">คืนค่าเริ่มต้น</button>
       </div>
     </div>
-    <div class="board" id="board" aria-label="แดชบอร์ด"></div>
+    <div class="board" id="board" aria-label="แดชบอร์ด" aria-busy="false"></div>
     <p class="gi-foot muted small" id="foot"></p>
   </main>
 
@@ -61,14 +69,17 @@
 
   <aside class="chat gi-chat" id="chat" aria-label="ผู้ช่วย AI">
     <div class="chat-h">
-      <div class="chat-t"><b>ผู้ช่วยข้อมูล EV</b><span class="badge" id="aiMode">…</span></div>
+      <div class="chat-t"><span class="chat-ic" aria-hidden="true">✦</span><b>ผู้ช่วยข้อมูล EV</b><span class="badge" id="aiMode">…</span></div>
       <button type="button" class="link" id="chatReset">แชทใหม่</button>
       <button type="button" class="icon-btn" id="chatX" aria-label="ปิดผู้ช่วย">✕</button>
     </div>
     <div class="chat-log" id="chatLog" aria-live="polite"></div>
     <form class="chat-in" id="chatForm">
       <textarea id="chatQ" rows="1" placeholder="ถามเรื่องยอดขาย แท็กซี่ หรือสั่ง “ทำแดชบอร์ด…”" aria-label="คำถาม"></textarea>
-      <button type="submit" id="chatSend" aria-label="ส่ง">➤</button>
+      <button type="submit" id="chatSend" aria-label="ส่ง" title="ส่ง (Enter)">
+        <svg class="i-send" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        <svg class="i-stop" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>
+      </button>
     </form>
     <p class="chat-foot" id="chatFoot">ตอบจากข้อมูลสรุป GI Core + คลังความรู้ทีม · ไม่มีข้อมูลส่วนบุคคล</p>
   </aside>
@@ -76,6 +87,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="js/assistant/charts.js"></script>
-<script src="js/gi/app.js"></script>
+<script src="js/gi/util.js"></script>
+<script src="js/gi/cards.js"></script>
+<script src="js/gi/tiles.js"></script>
+<script src="js/gi/board.js"></script>
+<script src="js/gi/chat.js"></script>
+<script src="js/gi/main.js"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
   --r:10px; --r-sm:7px;
   --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
   --sans:'IBM Plex Sans Thai','Segoe UI',system-ui,sans-serif;
-  --top-h:56px; --rail-w:60px; --side-w:300px; --tl-h:96px; --chat-w:320px;
+  --top-h:56px; --rail-w:60px; --side-w:300px; --tl-h:96px; --chat-w:360px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}

@@ -4,10 +4,13 @@
 .chat-t b{font-size:15px}
 .badge{padding:1px 8px;border-radius:9px;font-size:11px;font-weight:600;background:var(--panel-2);color:var(--ink-2);border:1px solid var(--line)}
 .badge.ai{background:var(--green-l);color:var(--green-d);border-color:#b9e3c5}
-.chat-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 6px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:96%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
-.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
-.msg.bot{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chat-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 8px;display:flex;flex-direction:column;gap:12px}
+/* the question = a tinted bubble on the right · the answer = plain text across the column (easier to read than two bubbles) */
+.msg{max-width:96%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;max-width:88%;background:var(--green-l);color:var(--ink);border:1px solid #c5e6cf;border-radius:14px 14px 4px 14px}
+.msg.bot{align-self:stretch;max-width:100%;padding:2px}
+.msg.bot.wait{display:flex;align-items:center;gap:10px;color:var(--ink-3);font-size:12.5px}
+.chat-log>.msg.bot:first-child{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
 .msg .chips{margin-top:8px}
 .msg .note{margin-top:6px;font-size:11.5px;color:var(--amber)}
 .carchip{display:inline-block;padding:0 7px;margin:1px 0;border-radius:6px;background:#fff;border:1px solid var(--line-2);font-weight:600;font-size:12.5px;line-height:1.5}

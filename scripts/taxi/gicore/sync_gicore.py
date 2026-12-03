@@ -132,6 +132,40 @@ TABLES = [
 ]
 
 
+# ชื่อบริษัทไฟแนนซ์: GI Core เปลี่ยนรูปแบบชื่อราว พ.ค. 2026 (เช่น "ทีทีบีไดรฟ์" → "ธนาคารทหารไทยธนชาต จำกัด (มหาชน)"
+# · กสิกรแยกรายสาขา) → เทียบข้ามปีด้วยชื่อดิบไม่ได้ · คอลัมน์ finance = ชื่อมาตรฐาน (เรียงกฎจากเฉพาะไปกว้าง)
+FINANCE_RULES = [
+    (r"กรุงศรี", "กรุงศรี ออโต้"), (r"ทิสโก้|tisco", "ทิสโก้"), (r"กสิกร", "ลีสซิ่งกสิกรไทย"),
+    (r"ทีทีบี|ทหารไทยธนชาต|ttb", "ทีทีบี (ทหารไทยธนชาต)"), (r"นิสสัน|nissan", "นิสสัน ลีสซิ่ง"),
+    (r"ไอซีบีซี|icbc", "ลีสซิ่งไอซีบีซี"), (r"ไทยพาณิชย์|scb", "ไทยพาณิชย์"),
+]
+
+
+def finance_name(raw: str) -> str:
+    import re
+    s = (raw or "").strip()
+    if s in ("", "-"):
+        return "-"
+    for pat, name in FINANCE_RULES:
+        if re.search(pat, s, re.I):
+            return name
+    s = re.sub(r"\s*สาขา.*$", "", s)                       # ชื่อที่ยังไม่มีกฎ: ตัดคำนำหน้า/ท้ายที่ทำให้ชื่อเดียวกันไม่ตรงกัน
+    s = re.sub(r"^(บริษัท|ธนาคาร)\s*|\s*จ[ำํ]กัด(\s*\(มหาชน\))?$", "", s)
+    return s.strip() or raw
+
+
+def normalize(lite) -> int:
+    """เพิ่ม/เติม contract_monthly.finance (ชื่อไฟแนนซ์มาตรฐาน) · คืนจำนวนชื่อดิบ"""
+    cols = [r[1] for r in lite.execute("PRAGMA table_info(contract_monthly)")]
+    if "finance" not in cols:
+        lite.execute("ALTER TABLE contract_monthly ADD COLUMN finance TEXT")
+        lite.execute("UPDATE table_doc SET columns = columns || ? WHERE name = 'contract_monthly'",
+                     ("\nfinance (TEXT): ชื่อไฟแนนซ์มาตรฐาน — ใช้คอลัมน์นี้ (finance_company เป็นชื่อดิบ เปลี่ยนรูปแบบ พ.ค. 2026)",))
+    raw = [r[0] for r in lite.execute("SELECT DISTINCT finance_company FROM contract_monthly")]
+    lite.executemany("UPDATE contract_monthly SET finance = ? WHERE finance_company IS ?", [(finance_name(r), r) for r in raw])
+    return len(raw)
+
+
 def _cell(v):
     """Decimal → float · date → 'YYYY-MM-DD' (SQLite ไม่มีชนิดวันที่)"""
     if hasattr(v, "is_finite"):
@@ -161,6 +195,7 @@ def build(out: Path):
             print(f"  {name:<24} {len(rows):>7,} แถว  ({_conn.q.last_sec:.1f} วิ)")
     finally:
         cn.close()
+    print(f"  finance ชื่อมาตรฐาน จาก {normalize(lite)} ชื่อดิบ")
     for c in ("d", "ym"):
         for name, _, cols, _ in TABLES:
             if any(x[0] == c for x in cols):
@@ -184,6 +219,17 @@ def check(out: Path):
         print(f"  {name:<24} {lite.execute(f'SELECT COUNT(*) FROM {name}').fetchone()[0]:>7,} แถว")
 
 
+def renormalize(out: Path):
+    """ใช้กฎชื่อไฟแนนซ์ใหม่กับไฟล์ที่มีอยู่ (ไม่ต้องดึง GI Core ใหม่)"""
+    lite = sqlite3.connect(out)
+    n = normalize(lite)
+    lite.commit()
+    for raw, name in lite.execute("SELECT DISTINCT finance_company, finance FROM contract_monthly WHERE mode='leasing' ORDER BY 2"):
+        print(f"  {name:<24} ← {raw}")
+    lite.close()
+    print(f"เสร็จ · {n} ชื่อดิบ")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    (check if "--check" in sys.argv else build)(OUT)
+    (check if "--check" in sys.argv else renormalize if "--normalize" in sys.argv else build)(OUT)

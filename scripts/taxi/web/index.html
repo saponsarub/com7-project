@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/chat.css">
 <link rel="stylesheet" href="css/charts.css">
 </head>
@@ -27,6 +28,10 @@
     <img src="assets/images/ev7logo.png" alt="EV7" width="34" height="34">
     <div class="t"><b>Smart Taxi Monitor</b><small id="subtitle">Loading data…</small></div>
   </div>
+  <nav class="apps" aria-label="Pages">
+    <a href="index.html" aria-current="page">แผนที่แท็กซี่</a>
+    <a href="gi.html">ยอดขาย GI</a>
+  </nav>
   <div class="search" id="qbox">
     <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
     <input id="q" type="search" placeholder="Search plate, VIN, province, district… or ask" autocomplete="off" spellcheck="false"
@@ -42,7 +47,6 @@
     <div class="kpi"><span class="v num" id="kPark">–</span><span class="k"><i class="dot" style="background:var(--slate)"></i>parked</span></div>
     <div class="kpi out"><span class="v num" id="kOut">–</span><span class="k"><i class="dot ring"></i>outside zone</span></div>
   </div>
-  <a class="clear-all" href="gi.html" title="GI sales dashboard" style="text-decoration:none;display:inline-flex;align-items:center">ยอดขาย GI</a>
   <button type="button" class="clear-all" id="clrAll" hidden></button>
   <button type="button" class="ask-btn" id="askBtn" aria-controls="chat" aria-expanded="false">Ask</button>
 </header>

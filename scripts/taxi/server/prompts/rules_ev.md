@@ -9,6 +9,7 @@
 - ใบจอง / bookings = booking_daily.n by booking date, incl. later cancelled · net = n − cancelled · cancel rate = cancelled / n (current status; recent months can still rise).
 - fleet = order_type 'fleet' (~1% of bookings, B2B).
 - สัญญา / contracts / ยอดขาย = contract_monthly.n by contract month (not booking month) · leasing vs cash = mode.
+- Finance company (ไฟแนนซ์) = contract_monthly.finance (normalized: กรุงศรี ออโต้ · ทิสโก้ · ทีทีบี (ทหารไทยธนชาต) · นิสสัน ลีสซิ่ง · ลีสซิ่งกสิกรไทย · ลีสซิ่งไอซีบีซี · ไทยพาณิชย์). Raw finance_company changed naming in May 2026 — never compare years on it.
 - Average car price = sum_price / n_priced (never / n) · average instalments = sum_months / n for leasing.
 - Taxi applications = taxi_daily.n by application date · delivered = status 'delivery' (current status of those applications, not a delivery date) · approved or later = pre_approve, Approve, wait_match_car, wait_contract, check_slip_delivery, delivery.
 - Leads = interest_daily.n · test drives = testdrive_daily.n with cancelled = 0 · stock for sale = stock_now status_car 'Available' (as of sync date only) · new customers = customers_monthly.n (province known for only ~1/3).

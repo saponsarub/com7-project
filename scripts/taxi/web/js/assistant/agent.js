@@ -137,7 +137,7 @@ const Agent = {
      Page context goes inside the question once (never re-sent elsewhere) so earlier turns never change. */
   async askRemote(q) {
     const mark = this.history.length;
-    this.history.push({ role: 'user', content: `[บริบทหน้า: ${JSON.stringify(pageContext())}]\n` + sanitizePlates(q) });
+    this.history.push({ role: 'user', content: `[page: ${pageContext()}]\n` + sanitizePlates(q) });
     const texts = [], charts = [];
     let cost = 0;
     try {
@@ -198,9 +198,16 @@ function sanitizePlates(q) {
   }
   return out;
 }
+/* page context, compact English (Thai costs 2–3× the tokens) · only what differs from the default view
+   e.g. "data 2026-09-30 12:00→2026-10-01 15:29 · cursor 2026-10-01 15:25 · zone Bangkok + vicinity · selected car:12" */
 function pageContext() {
-  return { data_from: fISO(0), data_to: fISO(D.meta.tmax), timeline_cursor: fISO(S.T), selected_range: [fISO(S.a), fISO(S.b)],
-    zone: CFG.ZONES[S.zone].label, selected_car: S.sel >= 0 ? 'car:' + S.sel : null, open_panel: S.panel };
+  const from = fISO(0), to = fISO(D.meta.tmax), a = fISO(S.a), b = fISO(S.b);
+  const p = [`data ${from}→${to}`, `cursor ${fISO(S.T)}`];
+  if (a !== from || b !== to) p.push(`range ${a}→${b}`);
+  p.push(`zone ${CFG.ZONES[S.zone].label}`);
+  if (S.sel >= 0) p.push(`selected car:${S.sel}`);
+  if (S.panel && S.panel !== 'overview') p.push(`panel ${S.panel}`);
+  return p.join(' · ');
 }
 function fetchTimeout(url, opt, ms) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);

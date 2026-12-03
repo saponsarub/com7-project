@@ -108,8 +108,10 @@ const Chat = {
     this.busy = true; $('#chatSend').disabled = true;
     this.remember();
     this.add('me', q);
-    const wait = this.add('bot wait', '<span class="typing"><i></i><i></i><i></i></span>');
-    wait.innerHTML = '<span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span>';
+    const wait = this.add('bot wait', '');
+    wait.innerHTML = '<span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="wait-t">Thinking…</span>';
+    const t0 = Date.now();
+    const tick = setInterval(() => { wait.querySelector('.wait-t').textContent = `Thinking… ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
     try {
       const r = await Agent.ask(q);
       wait.remove();
@@ -120,6 +122,7 @@ const Chat = {
       this.add('bot', 'Something went wrong: ' + e.message);
       showErr('assistant', e);
     } finally {
+      clearInterval(tick);
       this.busy = false; $('#chatSend').disabled = false;
       renderLegend();
     }
