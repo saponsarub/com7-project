@@ -1,0 +1,21 @@
+# SSOT_TEST — ไม่เก็บผลรัน / log / ข้อมูลลูกค้า ใน git
+# ผลรันทุกอย่างอยู่ใน _out (มีข้อมูลลูกค้าจริง เช่น crm_cases) → ห้าม commit
+_out/
+**/_out/
+logs/
+**/logs/
+*.log
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# สำรองก่อน refactor · screenshot · notebook เปล่าชื่อแปลก
+_backup_before_refactor_*/
+Screenshot*.png
+sq;custinsight.ipynb
+
+# รหัสผ่าน / ค่าลับ — อ่านจาก env เท่านั้น
+.env
+*.env
+*secret*
+*password*

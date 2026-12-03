@@ -1,0 +1,285 @@
+<title>Pipeline CRM และ UFUND</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: เอกสารสรุปคอลัมน์เดียว · แต่ละ pipeline เป็น "สายสถานี" ข้อมูลไหลซ้ายไปขวา (มือถือเป็นแนวตั้ง) · สีประจำสาย CRM = เขียวหัวเป็ด · UFUND = ส้มดิน */
+:root {
+  --bg: #F3F5F6; --surface: #FFFFFF; --ink: #15222A; --muted: #5A6871; --faint: #8A979F; --line: #D8DFE3;
+  --crm: #0E7472; --crm-soft: #E1F1F0; --uf: #A95C17; --uf-soft: #F8EBDD;
+  --ok: #2B7A4B; --ok-soft: #E2F2E8; --warn: #9A6408; --warn-soft: #FBF0D9; --bad: #B0341C; --bad-soft: #FBE6E1;
+  --f-display: "Anuphan", "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --f-body: "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E161B; --surface: #152027; --ink: #E3EAED; --muted: #9AAAB2; --faint: #6E7F88; --line: #24333B;
+  --crm: #45B9B3; --crm-soft: #12302F; --uf: #E39A57; --uf-soft: #36261A;
+  --ok: #62C48F; --ok-soft: #14301F; --warn: #E3AC4C; --warn-soft: #352A14; --bad: #F2806A; --bad-soft: #3A1D17;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0E161B; --surface: #152027; --ink: #E3EAED; --muted: #9AAAB2; --faint: #6E7F88; --line: #24333B;
+  --crm: #45B9B3; --crm-soft: #12302F; --uf: #E39A57; --uf-soft: #36261A;
+  --ok: #62C48F; --ok-soft: #14301F; --warn: #E3AC4C; --warn-soft: #352A14; --bad: #F2806A; --bad-soft: #3A1D17;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.65; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 26px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+section { display: grid; gap: 22px; }
+.sec-head { display: grid; gap: 6px; }
+.sec-head .tag { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
+.sec-head .tag i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* header */
+header { display: grid; gap: 14px; }
+header .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 14px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 14px; font-size: 14px; }
+nav a:hover { border-color: var(--muted); }
+nav a:focus-visible, a:focus-visible { outline: 2px solid var(--crm); outline-offset: 2px; }
+
+/* status board */
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 6px minmax(0, 190px) minmax(0, 1fr) auto; gap: 0 18px; align-items: center; padding: 16px 20px 16px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .stripe { align-self: stretch; }
+.row .name { font-weight: 600; font-family: var(--f-display); }
+.row .name small { display: block; font-weight: 400; color: var(--muted); font-family: var(--f-body); font-size: 13px; }
+.row .what { min-width: 0; color: var(--ink); }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.ok { color: var(--ok); background: var(--ok-soft); }
+.warn { color: var(--warn); background: var(--warn-soft); }
+.bad { color: var(--bad); background: var(--bad-soft); }
+.s-ok { background: var(--ok); } .s-warn { background: var(--warn); } .s-bad { background: var(--bad); }
+
+/* station line */
+.line { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: relative; }
+.line::before { content: ""; position: absolute; left: 7px; right: 7px; top: 7px; height: 4px; border-radius: 2px; background: var(--lane); opacity: 0.35; }
+.line li { position: relative; padding: 30px 14px 0 0; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.line li::before { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 4px solid var(--lane); }
+.line li.src::before { background: var(--lane); }
+.line .st { font-family: var(--f-display); font-weight: 600; font-size: 16px; }
+.line .tb { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.line .num { font-family: var(--f-display); font-weight: 700; font-size: 22px; color: var(--lane); font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 4px; }
+.line .sub { font-size: 13px; color: var(--muted); }
+.line .t { font-size: 13px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lane-crm { --lane: var(--crm); }
+.lane-uf { --lane: var(--uf); }
+@media (max-width: 760px) {
+  .line { grid-auto-flow: row; grid-auto-columns: auto; gap: 18px; }
+  .line::before { left: 7px; right: auto; top: 9px; bottom: 9px; width: 4px; height: auto; }
+  .line li { padding: 0 0 0 34px; }
+}
+
+/* cards & tables */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; display: grid; gap: 14px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+thead th { border-top: 0; font-size: 12.5px; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; background: var(--bg); white-space: nowrap; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th.n { text-align: right; }
+tr.later td { background: color-mix(in srgb, var(--crm-soft) 45%, transparent); }
+.chip { display: inline-block; border-radius: 5px; padding: 1px 8px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.c-crm { color: var(--crm); background: var(--crm-soft); }
+.c-uf { color: var(--uf); background: var(--uf-soft); }
+ol.steps, ul.plain { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+ul.plain li::marker { color: var(--faint); }
+.note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; }
+.note.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--ink); }
+.note b { font-weight: 600; }
+.cmd { font-family: var(--f-mono); font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre; line-height: 1.7; }
+.todo { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.todo div { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 14px; padding: 13px 18px; border-top: 1px solid var(--line); align-items: baseline; }
+.todo div:first-child { border-top: 0; }
+.todo .who { font-size: 13px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: 6px minmax(0, 1fr); padding-right: 14px; gap: 6px 14px; }
+  .row .stripe { grid-row: span 3; }
+  .todo div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (prefers-reduced-motion: no-preference) { nav a { transition: border-color .15s; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">SSOT · เครื่อง 250</div>
+  <h1>Pipeline CRM และ UFUND</h1>
+  <p class="muted">สองสายดึงข้อมูลที่ลงเครื่อง 250: <b style="color:var(--crm)">CRM</b> ดึงข้อมูลลูกค้าจากระบบสมาชิกไปทำ customer master · <b style="color:var(--uf)">UFUND</b> ดึงใบสมัครและสัญญาเช่าซื้อจาก ITOS ไปทำตารางรายงานใน Public-Zone</p>
+  <div class="meta"><span>ข้อมูล ณ 2 ธ.ค. 2026</span><span>ตัวเลขจากตารางจริงบนเครื่อง 250 และ log ของแต่ละรอบ</span></div>
+  <nav aria-label="หัวข้อ"><a href="#status">สถานะวันนี้</a><a href="#crm">CRM</a><a href="#ufund">UFUND</a><a href="#compare">เทียบ 2 สาย</a><a href="#todo">งานค้าง</a></nav>
+</header>
+
+<section id="status">
+  <div class="sec-head"><h2>สถานะวันนี้</h2><p class="muted">สิ่งที่ต้องดูก่อน เรียงจากเรื่องที่ต้องแก้</p></div>
+  <div class="board">
+    <div class="row"><span class="stripe s-bad"></span>
+      <div class="name">CRM · silver / gold<small>รันอัตโนมัติทุกคืน 01:00</small></div>
+      <div class="what">ดึงข้อมูลครบทั้ง 7 ตาราง แต่ขั้นต่อจากนั้นหยุดกลางทาง 2 วันติด (1 ธ.ค. ที่ขั้น silver · 2 ธ.ค. ที่ขั้น clean) โดยไม่มีข้อความ error ใน log → <b>gold.customer_master ค้างที่รอบ 30 พ.ย.</b></div>
+      <span class="pill bad">ต้องตรวจ</span></div>
+    <div class="row"><span class="stripe s-warn"></span>
+      <div class="name">UFUND · Ufund_App / Ufund_Portfolio<small>ยังไม่ได้ตั้งรันอัตโนมัติ</small></div>
+      <div class="what">รันมือล่าสุด 30 พ.ย. สำเร็จทุกขั้น ใช้ 167 นาที · ข้อมูลในตารางเป็นภาพ ณ วันนั้น จนกว่าจะรันรอบใหม่</div>
+      <span class="pill warn">รอตั้งเวลา</span></div>
+    <div class="row"><span class="stripe s-warn"></span>
+      <div class="name">UFUND · collection.closed<small>ยังไม่ได้ตั้งรันอัตโนมัติ</small></div>
+      <div class="what">โหลดเต็มและทดสอบดึงเฉพาะที่เปลี่ยนแล้ว (30 พ.ย.) · 522,866 สัญญา · รอตั้งเวลา (เสนอ 02:00)</div>
+      <span class="pill warn">รอตั้งเวลา</span></div>
+    <div class="row"><span class="stripe s-ok"></span>
+      <div class="name">CRM · ดึงข้อมูล (bronze)<small>รอบ 2 ธ.ค.</small></div>
+      <div class="what">ครบ 7 ตาราง รวม 3 ตารางใหม่ที่เพิ่ม 1 ธ.ค. · ใช้ 29 นาที (รันช่วงกลางวัน เครื่อง 250 เขียนช้ากว่ากลางคืน)</div>
+      <span class="pill ok">ปกติ</span></div>
+  </div>
+</section>
+
+<section id="crm" class="lane-crm">
+  <div class="sec-head">
+    <span class="tag" style="color:var(--crm)"><i style="background:var(--crm)"></i>สาย CRM</span>
+    <h2>CRM → customer master</h2>
+    <p class="muted">ไฟล์เดียว <code>silver\crm\pipeline.py</code> รัน 5 ขั้นตามลำดับ · Task Scheduler "SSOT pipeline crm" ทุกคืน 01:00 · เวลาแต่ละขั้นจากรอบ 30 พ.ย. ที่ผ่านครบ</p>
+  </div>
+
+  <ol class="line" aria-label="ขั้นตอน CRM">
+    <li class="src"><span class="st">ต้นทาง CRM</span><span class="tb">crm_pool_prod (MySQL)</span><span class="sub">อ่านอย่างเดียว · ครั้งละ ≤ 50,000 แถว</span></li>
+    <li><span class="st">1 · bronze</span><span class="tb">raw_crm.* (7 ตาราง)</span><span class="num">7</span><span class="sub">ดึงเฉพาะที่เปลี่ยน</span><span class="t">2–30 นาที</span></li>
+    <li><span class="st">2 · clean</span><span class="tb">silver.crm_*</span><span class="num">32.2M</span><span class="sub">record ที่ clean แล้ว</span><span class="t">~1–2 นาที</span></li>
+    <li><span class="st">3 · silver</span><span class="tb">silver_id</span><span class="sub">หาคนซ้ำในตารางเดียวกัน</span><span class="t">~11 นาที</span></li>
+    <li><span class="st">4 · gold</span><span class="tb">gold.customer_master</span><span class="num">19.0M</span><span class="sub">คนไม่ซ้ำ ข้ามตาราง</span><span class="t">~26 นาที</span></li>
+    <li><span class="st">5 · mapping</span><span class="tb">gold.mkt_crm_map</span><span class="num">9.04M</span><span class="sub">แถวให้ทีม MKT</span></li>
+  </ol>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>ตารางใน CRM</th><th>เก็บอะไร</th><th class="n">แถว</th><th>ดึงยังไงทุกคืน</th><th>ไปถึงขั้น</th></tr></thead>
+      <tbody>
+        <tr><td><code>customer_master</code></td><td>ลูกค้าหลัก · ธง BU · consent · ยอดสะสม</td><td class="n">21.1M</td><td>เฉพาะที่เปลี่ยน ตาม <code>updated_at</code></td><td><span class="chip c-crm">ถึง gold</span></td></tr>
+        <tr><td><code>members</code></td><td>สมาชิก 7Club</td><td class="n">9.04M</td><td>เฉพาะที่เปลี่ยน ตาม <code>updated_at</code></td><td><span class="chip c-crm">ถึง gold</span></td></tr>
+        <tr><td><code>member_auth</code></td><td>บัญชีล็อกอิน (ที่เดียวที่มีเลขบัตร)</td><td class="n">2.08M</td><td>แถวใหม่อย่างเดียว ตาม <code>created_at</code></td><td><span class="chip c-crm">ถึง gold</span></td></tr>
+        <tr><td><code>customers_order_ingestion</code></td><td>หัวออเดอร์ทุกช่องทาง</td><td class="n">12.5M</td><td>ตาม <code>order_date</code> ย้อน 7 วัน</td><td><span class="chip c-crm">raw</span></td></tr>
+        <tr class="later"><td><code>customers_order_mkp</code></td><td>ออเดอร์ Shopee / Lazada / TikTok</td><td class="n">1.8k</td><td>เฉพาะที่เปลี่ยน ตาม <code>updated_at</code></td><td><span class="chip c-crm">raw · ใหม่ 1 ธ.ค.</span></td></tr>
+        <tr class="later"><td><code>member_line_accounts</code></td><td>บัญชี LINE ที่ผูกไว้</td><td class="n">503k</td><td>เฉพาะที่เปลี่ยน ตาม <code>updated_at</code></td><td><span class="chip c-crm">raw · ใหม่ 1 ธ.ค.</span></td></tr>
+        <tr class="later"><td><code>member_backup_register</code></td><td>สำรองการสมัคร (เห็นได้ 4 คอลัมน์)</td><td class="n">201k</td><td>โหลดใหม่ทั้งตารางทุกคืน</td><td><span class="chip c-crm">raw · ใหม่ 1 ธ.ค.</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>ดึงเฉพาะที่เปลี่ยนทำงานยังไง</h3>
+      <ol class="steps">
+        <li><b>แถวที่ถูกแก้:</b> อ่านแถวที่ <code>updated_at</code> ใหม่กว่ารอบก่อน ย้อนเผื่อ 1 วัน · ลบแถว id เดียวกันแล้วใส่ฉบับใหม่ จึงไม่ซ้ำ</li>
+        <li><b>แถวใหม่:</b> อ่านแถวที่ id มากกว่าที่มีอยู่</li>
+        <li><b>จำเวลา:</b> เก็บเวลาเริ่มรอบไว้ใน <code>meta.load_state</code> รอบหน้าเริ่มต่อจากตรงนี้</li>
+      </ol>
+      <p class="muted">ตารางที่ไม่มี id หรือคอลัมน์เวลาให้อ่าน (<code>member_backup_register</code>) ใช้วิธีโหลดใหม่ทั้งตาราง ลงตารางพักก่อนแล้วสลับทีเดียว ระหว่างโหลดคนอ่านยังเห็นของเมื่อวานครบ</p>
+    </div>
+    <div class="panel">
+      <h3>ข้อจำกัดที่ต้องรู้</h3>
+      <ul class="plain">
+        <li>แถวที่ถูก<b>ลบ</b>ใน CRM ยังค้างฝั่งเรา → เดือนละครั้งรัน <code>--restart</code> โหลดตารางนั้นใหม่</li>
+        <li><code>member_auth</code> ไม่มี <code>updated_at</code> → เห็นแค่แถวใหม่ แถวที่ถูกแก้ไม่ตามมา</li>
+        <li>ออเดอร์ที่ถูกแก้หลังวันสั่งซื้อเกิน 7 วัน จะไม่ถูกดึงซ้ำ</li>
+        <li>รันกลางวันช้ากว่ากลางคืนหลายเท่า (เขียน 50k แถว: กลางคืน 3–13 วิ · กลางวัน 26–104 วิ)</li>
+        <li>กันรันซ้อนด้วยล็อกบนเครื่อง 250 · ตารางไหนดึงไม่ผ่าน ขั้นถัดไปยังทำต่อด้วยข้อมูลที่มี</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="ufund" class="lane-uf">
+  <div class="sec-head">
+    <span class="tag" style="color:var(--uf)"><i style="background:var(--uf)"></i>สาย UFUND</span>
+    <h2>ITOS → ตารางรายงานใน Public-Zone</h2>
+    <p class="muted">ไฟล์เดียว <code>pipeline_ufund.py</code> สร้าง 2 ตาราง · อ่าน ITOS ผ่าน linked server ของ K2 · ดึงตารางดิบมาไว้ที่ <code>raw_itos</code> แล้ว join บนเครื่อง 250 · เวลาจากรอบ 30 พ.ย.</p>
+  </div>
+
+  <ol class="line" aria-label="ขั้นตอน UFUND">
+    <li class="src"><span class="st">ต้นทาง ITOS</span><span class="tb">ILOAN_DATASOURCE ผ่าน K2</span><span class="sub">อ่านอย่างเดียว · เพดาน 600 วิ ต่อ query</span></li>
+    <li><span class="st">1 · ใบสมัคร</span><span class="tb">raw_itos.ufund_application · track · ตารางเล็ก</span><span class="sub">ทีละเดือน</span><span class="t">7.3 นาที</span></li>
+    <li><span class="st">2 · ใบเสนอราคา</span><span class="tb">raw_itos.ufund_quotation</span><span class="sub">อ่านไหลยาวรอบเดียว (ต้นทางไม่มี index)</span><span class="t">116 นาที</span></li>
+    <li><span class="st">3 · build ใบสมัคร</span><span class="tb">Operation.Ufund_App</span><span class="num">1.27M</span><span class="sub">ใบสมัคร ไม่ซ้ำ</span><span class="t">18 วินาที</span></li>
+    <li><span class="st">4 · Portfolio</span><span class="tb">Operation.Ufund_Portfolio</span><span class="num">522k</span><span class="sub">สัญญา · ยอดคงเหลือ 14,603 ล้านบาท</span><span class="t">44 นาที</span></li>
+  </ol>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>ตารางปลายทาง ([Public-Zone])</th><th>1 แถว =</th><th class="n">แถว</th><th>อัปเดตล่าสุด</th><th>วิธีอัปเดต</th></tr></thead>
+      <tbody>
+        <tr><td><code>Operation.Ufund_App</code></td><td>ใบสมัคร 1 ใบ</td><td class="n">1,268,409</td><td>30 พ.ย. 12:39</td><td>สร้างใหม่ทั้งตาราง · ตรวจแล้วค่อยสลับ</td></tr>
+        <tr><td><code>Operation.Ufund_Portfolio</code></td><td>สัญญา 1 สัญญา (สถานะ ณ วันที่รัน)</td><td class="n">521,602</td><td>30 พ.ย. 13:23</td><td>สร้างใหม่ทั้งตาราง · ตรวจแล้วค่อยสลับ</td></tr>
+        <tr><td><code>collection.closed</code></td><td>สัญญา 1 สัญญา + วันชำระล่าสุด</td><td class="n">522,866</td><td>30 พ.ย. 17:46</td><td>โหลดเต็ม 1.5 นาที · ดึงเฉพาะที่เปลี่ยน 2 นาที</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>ทำไมต้องดึงตารางดิบมา join เอง</h3>
+      <p>linked server ตัด query ที่เกิน 600 วินาที · join 10 ตารางบน ITOS ไม่ทันทุกแบบที่ลอง · ตารางใบเสนอราคา <code>INTERFACE_QUOTATIONS</code> ไม่มี index เลย จึงเป็นขั้นที่ช้าที่สุด</p>
+      <div class="note"><b>ขอทีม ITOS:</b> สร้าง index ที่ <code>QUOTATION_ID</code> ของตารางใบเสนอราคา ขั้นนี้จะเร็วขึ้นมาก และ query อื่นที่ใช้ตารางนี้ก็เร็วขึ้นด้วย</div>
+    </div>
+    <div class="panel">
+      <h3>วิธีรัน</h3>
+      <div class="cmd">python pipeline_ufund.py            ครบ  ≈ 2 ชม. 45 นาที
+python pipeline_ufund.py --quick    ข้ามใบเสนอราคา ≈ 50 นาที
+python pipeline_ufund.py --only portfolio
+python elt_collection_closed.py --mode cdc</div>
+      <ul class="plain">
+        <li>ขั้นไหนล้ม ตารางเดิมใน Public-Zone ยังใช้ได้ครบ</li>
+        <li>ฝั่งใบสมัครล้ม ยังทำ Portfolio ต่อ (สองตารางไม่เกี่ยวกัน)</li>
+        <li>จบรอบส่งอีเมลสรุป มีแค่สถานะและตัวเลข ไม่มีข้อมูลลูกค้า</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="sec-head"><h2>เทียบ 2 สาย</h2></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th></th><th><span class="chip c-crm">CRM</span></th><th><span class="chip c-uf">UFUND</span></th></tr></thead>
+      <tbody>
+        <tr><td>ต้นทาง</td><td>CRM (MySQL บน AWS) อ่านตรง</td><td>ITOS อ่านผ่าน linked server ของ K2</td></tr>
+        <tr><td>ปลายทาง</td><td><code>_db1_</code>: raw_crm → silver → gold</td><td><code>_db1_</code>.raw_itos → <code>[Public-Zone]</code> Operation / collection</td></tr>
+        <tr><td>ใครใช้</td><td>SSOT customer master · ทีม MKT (mapping)</td><td>ทีม Operation / Collection (รายงาน)</td></tr>
+        <tr><td>วิธีอัปเดต</td><td>ดึงเฉพาะที่เปลี่ยน (1 ตารางโหลดใหม่ทั้งหมด)</td><td>สร้างใหม่ทั้งตาราง · collection.closed ดึงเฉพาะที่เปลี่ยนได้</td></tr>
+        <tr><td>เวลาต่อรอบ</td><td>~40 นาที (ถึงขั้น gold)</td><td>~2 ชม. 45 นาที · แบบเร็ว ~50 นาที</td></tr>
+        <tr><td>ตั้งเวลา</td><td>ทุกคืน 01:00 <span class="pill ok">ตั้งแล้ว</span></td><td>ยังไม่ได้ตั้ง <span class="pill warn">รอ</span></td></tr>
+        <tr><td>กันรันซ้อน</td><td>ล็อกบนเครื่อง 250</td><td>ไฟล์ <code>_out\pipeline.lock</code></td></tr>
+        <tr><td>แจ้งผล</td><td>ดูใน log · <code>meta.load_history</code></td><td>อีเมลสรุปทุกรอบ</td></tr>
+        <tr><td>ข้อมูลส่วนตัว</td><td>เก็บใน <code>_db1_</code> เท่านั้น</td><td>ซ่อนเป็น 'xx' ตาม query ต้นฉบับ · collection.closed มีชื่อลูกค้า</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="todo">
+  <div class="sec-head"><h2>งานค้าง</h2><p class="muted">เรียงตามความสำคัญ</p></div>
+  <div class="todo">
+    <div><span class="pill bad">ด่วน</span><span>หาสาเหตุที่ CRM หยุดหลังขั้นดึงข้อมูล 2 คืนติด แล้วรัน <code>pipeline.py --from clean</code> ให้ gold กลับมาเป็นปัจจุบัน · ให้ pipeline เขียน error ลง log ด้วย</span><span class="who">ทีม SSOT</span></div>
+    <div><span class="pill warn">ตั้งเวลา</span><span>ตั้งรัน UFUND อัตโนมัติ (<code>schedule_pipeline.ps1 -At "01:00"</code>) และ collection.closed (เสนอ 02:00)</span><span class="who">ทีม SSOT</span></div>
+    <div><span class="pill warn">ตัดสินใจ</span><span>collection.closed เก็บทุกสถานะ (ชื่อบอกว่าปิด) · ถ้ากรองเฉพาะปิดแล้วเหลือ 24,132 สัญญา · มีชื่อลูกค้าอยู่ใน Public-Zone</span><span class="who">เจ้าของรายงาน</span></div>
+    <div><span class="pill warn">ขอ</span><span>index ตารางใบเสนอราคาที่ ITOS · ยืนยันว่า DV = อนุมัติ เพื่อเติมวันอนุมัติ</span><span class="who">ทีม ITOS</span></div>
+    <div><span class="pill warn">ขอ</span><span>สิทธิ์อ่าน <code>id</code> และ <code>updated_at</code> ของ <code>member_backup_register</code> จะได้เลิกโหลดใหม่ทั้งตาราง</span><span class="who">ทีม CRM</span></div>
+  </div>
+</section>
+
+<footer>ตัวเลขนับจากตารางบนเครื่อง 250 วันที่ 2 ธ.ค. 2026 · เวลาแต่ละขั้นจาก log รอบที่ผ่านครบล่าสุด (CRM 30 พ.ย. · UFUND 30 พ.ย.) · ไม่มีข้อมูลรายบุคคลในหน้านี้</footer>
+</div>

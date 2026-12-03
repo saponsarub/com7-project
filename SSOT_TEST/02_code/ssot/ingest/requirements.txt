@@ -1,0 +1,5 @@
+# ingest (01–04 · run_phase1a) — Python 3.10 ขึ้นไป
+pyodbc>=5.1          # SQL Server (เครื่อง 250 · K2 · D365 · ITEC) — ต้องมี "ODBC Driver 18 for SQL Server" (หรือ 17 + env ODBC_DRIVER)
+pymysql>=1.1         # CRM (Aurora MySQL)
+cryptography>=42     # pymysql ใช้ตอน login แบบ caching_sha2_password
+# ไม่จำเป็นสำหรับรอบกลางคืน: openpyxl (make_table_master) · pandas + jupyter (notebook ทดสอบ)
