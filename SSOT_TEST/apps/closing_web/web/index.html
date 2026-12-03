@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ออกหนังสือปิดสัญญา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F3F5F2; --surface: #FFFFFF; --ink: #17201A; --muted: #5C665F; --faint: #8B948E; --line: #DDE3DE; --line-2: #C9D1CB;
+  --green: #357C27; --green-2: #58B040; --green-soft: #EAF4E5;
+  --amber: #96600A; --amber-soft: #FCF1DC; --red: #B0261A; --red-soft: #FBE9E7; --grey-soft: #EEF1EE;
+  --sans: "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 2px solid var(--green-2); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1100px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.mark { width: 34px; height: 34px; border-radius: 9px; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 17px; }
+.bar h1 { margin: 0; font-size: 19px; line-height: 1.25; }
+.bar small { display: block; color: var(--muted); font-size: 12.5px; }
+.health { margin-left: auto; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.dot.ok { background: var(--green-2); } .dot.bad { background: var(--red); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 22px 16px 120px; display: grid; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; align-items: end; }
+label.f { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.search textarea { width: 100%; min-height: 48px; max-height: 160px; resize: none; padding: 11px 14px; border: 1.5px solid var(--line-2); border-radius: 10px; font: 500 17px/1.4 var(--mono); background: #fff; }
+.search textarea:focus { border-color: var(--green-2); outline: none; box-shadow: 0 0 0 3px var(--green-soft); }
+.primary { background: var(--green); color: #fff; border: 0; border-radius: 10px; padding: 12px 22px; font-weight: 600; white-space: nowrap; }
+.primary:hover:not(:disabled) { background: #2b6620; }
+.hint { grid-column: 1 / -1; font-size: 13px; color: var(--faint); }
+.dateline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; grid-column: 1 / -1; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--muted); }
+.dateline input { border: 1px solid var(--line-2); border-radius: 8px; padding: 5px 8px; background: #fff; }
+.th { color: var(--green); font-weight: 600; }
+
+.msg { border-radius: 10px; padding: 11px 14px; font-size: 14px; }
+.msg.warn { background: var(--amber-soft); color: var(--amber); }
+.msg.err { background: var(--red-soft); color: var(--red); }
+.msg.ok { background: var(--green-soft); color: var(--green); }
+
+.list-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.list-h h2 { margin: 0; font-size: 16.5px; }
+.list-h span { font-size: 13px; color: var(--faint); }
+.link { background: none; border: 0; color: var(--green); font-size: 13.5px; padding: 2px 4px; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td input[type=text], td input[type=date] { width: 100%; min-width: 0; border: 1px solid transparent; border-radius: 7px; padding: 5px 7px; background: transparent; }
+td input[type=text]:hover, td input[type=date]:hover { border-color: var(--line-2); background: #fff; }
+td input:focus { border-color: var(--green-2); background: #fff; outline: none; }
+td .sub { display: block; font-size: 12.5px; color: var(--green); padding: 0 8px; }
+td .sub.empty { color: var(--red); }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.pill.CLS { background: var(--green-soft); color: var(--green); }
+.pill.ACT { background: var(--amber-soft); color: var(--amber); }
+.pill.other { background: var(--grey-soft); color: var(--muted); }
+.rowbtn { border: 1px solid var(--line-2); background: #fff; border-radius: 8px; padding: 5px 12px; font-size: 13.5px; font-weight: 600; color: var(--green); white-space: nowrap; }
+.rowbtn:hover:not(:disabled) { border-color: var(--green); background: var(--green-soft); }
+.x { background: none; border: 0; color: var(--faint); font-size: 18px; line-height: 1; padding: 4px 6px; border-radius: 6px; }
+.x:hover { color: var(--red); background: var(--red-soft); }
+td.chk { width: 34px; } td.chk input { width: 17px; height: 17px; accent-color: var(--green); margin-top: 6px; }
+.empty { text-align: center; color: var(--faint); padding: 34px 10px; }
+
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); backdrop-filter: blur(6px); }
+.dock .in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.dock .count { font-size: 14px; color: var(--muted); margin-right: auto; }
+.dock .count b { color: var(--ink); }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: s .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+@keyframes s { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+@media (max-width: 760px) {
+  .search { grid-template-columns: minmax(0, 1fr); }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tr { border: 1px solid var(--line); border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+  td { border: 0; padding: 4px 6px; }
+  td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--faint); }
+  td.chk { display: inline-block; width: auto; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="mark" aria-hidden="true">ป</div>
+    <div><h1>ออกหนังสือปิดสัญญา</h1><small id="asof">กำลังตรวจระบบ…</small></div>
+    <div class="health"><span class="dot" id="hdot"></span><span id="htext">…</span></div>
+  </div>
+</header>
+
+<main>
+  <form class="card search" id="form" autocomplete="off">
+    <label class="f" for="q">เลขสัญญา
+      <textarea id="q" rows="1" placeholder="เช่น 24107846" spellcheck="false" autofocus></textarea>
+    </label>
+    <button class="primary" id="go" type="submit">ค้นหา</button>
+    <p class="hint" style="margin:0">กด Enter เพื่อค้นหา · วางหลายเลขพร้อมกันได้ (คั่นด้วยเว้นวรรค จุลภาค หรือขึ้นบรรทัดใหม่) · ค้นซ้ำ = เพิ่มลงรายการ</p>
+    <div class="dateline">
+      <label for="ldate">วันที่ของหนังสือ</label>
+      <input type="date" id="ldate">
+      <span>พิมพ์ในหนังสือเป็น <span class="th" id="ldateTh"></span></span>
+    </div>
+  </form>
+
+  <div id="notes" style="display:grid;gap:8px"></div>
+
+  <section class="card" aria-labelledby="listTitle">
+    <div class="list-h">
+      <h2 id="listTitle">รายการ</h2>
+      <span>แก้ชื่อหรือวันที่ได้ก่อนออกหนังสือ เช่น เติมคำนำหน้าชื่อ (ข้อมูลในระบบไม่มีคำนำหน้า)</span>
+      <button class="link" id="clear" type="button">ล้างรายการ</button>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th></th><th>เลขสัญญา</th><th>ชื่อลูกค้า</th><th>วันทำสัญญา</th><th>วันชำระงวดสุดท้าย</th><th>สถานะ</th><th></th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="8" class="empty">ยังไม่มีรายการ — กรอกเลขสัญญาด้านบน</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="dock">
+  <div class="in">
+    <span class="count" id="count">เลือก <b>0</b> ฉบับ</span>
+    <button class="primary" id="genSel" type="button" disabled>Gen PDF ที่เลือก</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const TH_M = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  const thDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); return `${d} ${TH_M[m - 1]} ${y + 543}`; };
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const rows = [];           // [{contract_no, customer_name, contract_date, last_paid, status, status_th, sel}]
+  let busy = false;
+
+  /* ── header: system ready? data as-of ───────────────────────── */
+  async function health() {
+    try {
+      const j = await (await fetch('/api/health')).json();
+      const ok = j.ok && j.template_ok !== false;
+      $('#hdot').className = 'dot ' + (ok ? 'ok' : 'bad');
+      $('#htext').textContent = ok ? `พร้อมใช้ · แปลง PDF ด้วย ${j.converter === 'word' ? 'Microsoft Word' : 'LibreOffice'}` : (j.db_problem || j.template_problem || 'ระบบมีปัญหา');
+      $('#asof').textContent = j.data_date ? `ข้อมูลสัญญาจากระบบ UFUND ณ ${thDate(j.data_date)}` : 'ยังอ่านข้อมูลสัญญาไม่ได้';
+    } catch (e) { $('#hdot').className = 'dot bad'; $('#htext').textContent = 'ต่อเซิร์ฟเวอร์ไม่ได้'; }
+  }
+
+  /* ── notes above the list ───────────────────────────────────── */
+  function note(kind, html) {
+    const el = document.createElement('div'); el.className = 'msg ' + kind; el.innerHTML = html;
+    $('#notes').prepend(el);
+    setTimeout(() => el.remove(), kind === 'ok' ? 5000 : 15000);
+  }
+
+  /* ── search ─────────────────────────────────────────────────── */
+  async function search() {
+    const text = $('#q').value.trim();
+    if (!text || busy) return;
+    $('#go').disabled = true; $('#go').innerHTML = '<span class="spin"></span>กำลังค้น';
+    try {
+      const r = await fetch('/api/contracts?no=' + encodeURIComponent(text));
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error || r.status);
+      let added = 0;
+      j.items.forEach(it => {
+        const old = rows.findIndex(x => x.contract_no === it.contract_no);
+        if (old >= 0) rows.splice(old, 1);
+        rows.unshift(Object.assign({ sel: true }, it)); added++;
+      });
+      if (j.missing.length) note('warn', `ไม่พบเลขสัญญา: <b class="num">${j.missing.map(esc).join(', ')}</b> — ตรวจเลขอีกครั้ง หรือสัญญาอาจยังไม่อยู่ในข้อมูลวันที่ ${esc(thDate(j.data_date))}`);
+      if (added) $('#q').value = '';
+      render();
+    } catch (e) { note('err', 'ค้นหาไม่สำเร็จ: ' + esc(e.message)); }
+    finally { $('#go').disabled = false; $('#go').textContent = 'ค้นหา'; $('#q').focus(); }
+  }
+
+  /* ── list ───────────────────────────────────────────────────── */
+  function render() {
+    const tb = $('#rows');
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="8" class="empty">ยังไม่มีรายการ — กรอกเลขสัญญาด้านบน</td></tr>'; count(); return; }
+    tb.innerHTML = rows.map((r, i) => `<tr data-i="${i}">
+      <td class="chk"><input type="checkbox" data-k="sel" ${r.sel ? 'checked' : ''} aria-label="เลือก ${esc(r.contract_no)}"></td>
+      <td data-l="เลขสัญญา"><b class="num">${esc(r.contract_no)}</b></td>
+      <td data-l="ชื่อลูกค้า" style="min-width:200px"><input type="text" data-k="customer_name" value="${esc(r.customer_name)}" aria-label="ชื่อลูกค้า"></td>
+      <td data-l="วันทำสัญญา" style="min-width:150px"><input type="date" data-k="contract_date" value="${esc(r.contract_date || '')}" aria-label="วันทำสัญญา"><span class="sub ${r.contract_date ? '' : 'empty'}">${r.contract_date ? esc(thDate(r.contract_date)) : 'ไม่มีข้อมูล'}</span></td>
+      <td data-l="วันชำระงวดสุดท้าย" style="min-width:150px"><input type="date" data-k="last_paid" value="${esc(r.last_paid || '')}" aria-label="วันชำระงวดสุดท้าย"><span class="sub ${r.last_paid ? '' : 'empty'}">${r.last_paid ? esc(thDate(r.last_paid)) : 'ไม่มีข้อมูล'}</span></td>
+      <td data-l="สถานะ"><span class="pill ${r.status === 'CLS' || r.status === 'ACT' ? r.status : 'other'}">${esc(r.status_th)}</span></td>
+      <td><button class="rowbtn" type="button" data-act="pdf">Gen PDF</button></td>
+      <td><button class="x" type="button" data-act="del" aria-label="ลบ ${esc(r.contract_no)} ออกจากรายการ">×</button></td>
+    </tr>`).join('');
+    count();
+  }
+  function count() {
+    const n = rows.filter(r => r.sel).length;
+    $('#count').innerHTML = `เลือก <b>${n}</b> จาก ${rows.length} ฉบับ`;
+    $('#genSel').disabled = !n || busy;
+    $('#genSel').textContent = n > 1 ? `Gen PDF ที่เลือก ${n} ฉบับ (รวมไฟล์เดียว)` : 'Gen PDF ที่เลือก';
+  }
+  $('#rows').addEventListener('input', e => {
+    const tr = e.target.closest('tr[data-i]'); const k = e.target.dataset.k; if (!tr || !k) return;
+    const r = rows[+tr.dataset.i];
+    if (k === 'sel') { r.sel = e.target.checked; count(); return; }
+    r[k] = e.target.value;
+    const sub = e.target.parentElement.querySelector('.sub');
+    if (sub) { sub.textContent = r[k] ? thDate(r[k]) : 'ไม่มีข้อมูล'; sub.classList.toggle('empty', !r[k]); }
+  });
+  $('#rows').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const i = +b.closest('tr').dataset.i;
+    if (b.dataset.act === 'del') { rows.splice(i, 1); render(); }
+    else gen([rows[i]], b);
+  });
+
+  /* ── PDF ────────────────────────────────────────────────────── */
+  async function gen(list, btn) {
+    if (busy || !list.length) return;
+    const bad = list.filter(r => !r.customer_name.trim());
+    if (bad.length) { note('err', `ยังไม่มีชื่อลูกค้า: ${bad.map(r => esc(r.contract_no)).join(', ')}`); return; }
+    const open = list.filter(r => r.status !== 'CLS');
+    if (open.length && !confirm(`สัญญาต่อไปนี้ยังไม่ได้ปิดในระบบ:\n${open.map(r => `${r.contract_no} (${r.status_th})`).join('\n')}\n\nยืนยันจะออกหนังสือปิดสัญญาหรือไม่?`)) return;
+    const noDate = list.filter(r => !r.contract_date || !r.last_paid);
+    if (noDate.length && !confirm(`สัญญาต่อไปนี้ไม่มีวันที่บางช่อง ช่องนั้นจะว่างในหนังสือ:\n${noDate.map(r => r.contract_no).join(', ')}\n\nทำต่อหรือไม่?`)) return;
+    busy = true; count();
+    const label = btn.textContent; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>กำลังสร้าง';
+    const date = $('#ldate').value || today();
+    try {
+      const r = await fetch('/api/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: list.map(x => ({ date, contract_no: x.contract_no, customer_name: x.customer_name,
+          contract_date: x.contract_date, last_paid: x.last_paid })) }) });
+      if (!r.ok) { let m = r.status; try { m = (await r.json()).error; } catch (e) {} throw new Error(m); }
+      const cd = r.headers.get('Content-Disposition') || '';
+      const m = cd.match(/filename\*=UTF-8''([^;]+)/);
+      const name = m ? decodeURIComponent(m[1]) : 'closing.pdf';
+      const url = URL.createObjectURL(await r.blob());
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      note('ok', `ได้ไฟล์ <b>${esc(name)}</b> (${list.length} ฉบับ) — อยู่ในโฟลเดอร์ Downloads`);
+    } catch (e) { note('err', 'สร้าง PDF ไม่สำเร็จ: ' + esc(e.message)); }
+    finally { busy = false; btn.disabled = false; btn.textContent = label; count(); }
+  }
+
+  /* ── wire up ────────────────────────────────────────────────── */
+  const ta = $('#q');
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); search(); } });
+  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; });
+  $('#form').addEventListener('submit', e => { e.preventDefault(); search(); });
+  $('#genSel').addEventListener('click', () => gen(rows.filter(r => r.sel), $('#genSel')));
+  $('#clear').addEventListener('click', () => { if (!rows.length || confirm('ล้างรายการทั้งหมด?')) { rows.length = 0; render(); } });
+  $('#ldate').value = today();
+  const showDate = () => { $('#ldateTh').textContent = thDate($('#ldate').value || today()); };
+  $('#ldate').addEventListener('input', showDate); showDate();
+  health();
+})();
+</script>
+</body>
+</html>
