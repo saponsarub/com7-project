@@ -46,6 +46,19 @@ def th_date(d) -> str:
     return f"{d.day} {TH_MONTHS[d.month - 1]} {d.year + 543}"
 
 
+# ชื่อในระบบไม่มีคำนำหน้า → ใส่ "คุณ" ให้ (เจ้าหน้าที่แก้ในหน้าเว็บได้)
+# ข้าม: มีคำนำหน้าอยู่แล้ว (ต้องมีเว้นวรรค/จุดตามหลัง — กันชื่อจริงอย่าง "นางนวล") · นิติบุคคล
+_HAS_TITLE = re.compile(r"^(คุณ|นาย\s|นางสาว|นาง\s|น\.ส\.|ด\.ช\.|ด\.ญ\.|(mr|mrs|ms|miss)\.?\s)", re.I)
+_COMPANY = re.compile(r"บริษัท|หจก|ห้างหุ้นส่วน|จำกัด|มูลนิธิ|สหกรณ์", re.I)
+
+
+def with_title(name: str) -> str:
+    name = re.sub(r"\s+", " ", (name or "").strip())
+    if not name or _HAS_TITLE.match(name) or _COMPANY.search(name):
+        return name
+    return ("คุณ " if re.match(r"[A-Za-z]", name) else "คุณ") + name     # คุณสมชาย · คุณ John
+
+
 def _iso(v):
     return v.date().isoformat() if isinstance(v, datetime) else v.isoformat() if isinstance(v, date) else None
 
@@ -86,7 +99,7 @@ def lookup(numbers: list[str]) -> dict:
     found = {}
     for no, name, cdate, last, status, ddate in rows:
         found[str(no).strip()] = {
-            "contract_no": str(no).strip(), "customer_name": (name or "").strip(),
+            "contract_no": str(no).strip(), "customer_name": with_title(name),
             "contract_date": _iso(cdate), "last_paid": _iso(last),
             "status": (status or "").strip(), "status_th": STATUS_TH.get((status or "").strip(), status or "-"),
             "data_date": _iso(ddate),
