@@ -111,5 +111,5 @@ Gate อยู่**ก่อน**สร้าง unified customer table
 ---
 
 ## เชื่อมกับโน้ตอื่น
-
+[[SSOT Customer Pipeline]] (สิ่งที่สร้างจริง: bronze → silver → gold ลูกค้า) · 
 [[Data Framework Scope]] · [[Current Status|AWS Data Lake Status]] · [[Customer Identity]] · [[System Inventory]]

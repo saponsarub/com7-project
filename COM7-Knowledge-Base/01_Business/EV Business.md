@@ -23,8 +23,10 @@ Timeline แยก survey GI Core กับ EV7 เป็นคนละรา�
 
 ## GI Core
 
-**Physical:** MySQL กำหนดด้วย Prisma — `schema.prisma` มี **166 models**
-**Org codes:** `enum OrgCode { Com7, Aion, DPI1, CFW }`
+> **ต่อฐานได้แล้ว 2026-11-18** — MySQL ฐาน `aion` · ฐานจริง **222 ตาราง** (มากกว่าไฟล์ prisma 57 ตาราง) · ลูกค้า 88k · booking 13.6k · ใบสมัครแท็กซี่ 20k → รายละเอียดและผลตรวจข้อมูล **[[GI Core Overview]]** · รายการตาราง [[GI Core - Table Inventory]]
+
+**Physical:** MySQL กำหนดด้วย Prisma — `schema.prisma` มี **166 models** (ไฟล์ ส.ค. 2026 · 367 migrations ถึง 2026-11-16)
+**Org codes:** `enum OrgCode { Com7, Aion, DPI1, CFW }` — ผู้ใช้จริง: Aion 1,175 · Com7 22 · DPI1 7 · CFW 0
 
 บันทึกประชุม: *"ปัจจุบัน GI CORE เป็นระบบหลัก และมี RPA เชื่อมข้อมูลไปยังระบบอื่น"*
 
@@ -76,7 +78,9 @@ model customers {
 **สิ่งที่ schema บอกได้ทันที:**
 
 - `IdentityCard` เป็น **nullable** — match key หลักที่ที่ประชุมตกลงกันไว้ อาจไม่มีในบางเรคอร์ด
+  - ✅ ตรวจแล้ว 2026-11-18: เลขบัตรผ่าน checksum แค่ **27%** (23,497 / 88,078)
 - `email` และ `tel` เป็น **NOT NULL** — มีเสมอ ใช้เป็น fallback ได้ `[อนุมาน]`
+  - ✅ ตรวจแล้ว: **`tel` ใช้ได้** (มือถือถูกรูปแบบ 98%) · **`email` ใช้ไม่ได้** — ช่องบังคับกรอกทำให้พนักงานใส่อีเมลบริษัทแทน (ค่าเดียวซ้ำ 2,660 แถว) → ข้อสันนิษฐานเดิมผิดครึ่งหนึ่ง
 - `address` เป็น **LongText** ไม่มีโครงสร้างแยกจังหวัด/อำเภอ
 - `line_id` เป็นช่องทางติดต่อ ไม่ใช่ LINE UID ระดับระบบ
 - `fisrt_name` สะกดผิด แก้ที่ต้นทางไม่ได้แล้วโดยไม่กระทบผู้ใช้

@@ -1,0 +1,27 @@
+{
+ "db": "d365_project1",
+ "title": "D365 F&O · PROJECT_1 (เรียบเรียงแล้ว)",
+ "engine": "mssql",
+ "profile": "fo",
+ "database": "PROJECT_1",
+ "server_version": "Microsoft SQL Server 2022 (RTM-GDR) (KB5046861) - 16.0.1135.2 (X64) ",
+ "snapshot": "2026-11-18T12:30:28",
+ "tables": 87,
+ "views": 1,
+ "columns": 845,
+ "fks": 0,
+ "view_definitions": 0,
+ "notes": [],
+ "profile_at": "2026-11-18T11:28:36",
+ "profiled_tables": 6,
+ "lookups": 3,
+ "profile_log": [
+  "dbo.Transaction_FO: 20,000 rows sample · 20 cols · 3.1s",
+  "dbo.ITEC_SALES_TRANS_BY_SERIAL: 20,000 rows sample · 12 cols · 2.1s",
+  "dbo.transfer_ref_itec: 20,000 rows sample · 6 cols · 0.6s",
+  "dbo.ITEC_INVENT_ONHAND: 20,000 rows sample · 21 cols · 1.4s",
+  "dbo.ITEC_Tender_Receive2: 20,000 rows sample · 8 cols · 0.7s",
+  "dbo.ITEC_SELL_RETURN_SINCE_2016: 20,000 rows sample · 16 cols · 1.2s"
+ ],
+ "indexes": 17
+}

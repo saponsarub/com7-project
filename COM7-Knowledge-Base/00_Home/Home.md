@@ -10,6 +10,8 @@
 
 ## หาอะไร เปิดตรงไหน
 
+> **เขียน query / หาว่าต้อง join อะไร โดยไม่ต้องต่อฐาน → [[DB Catalog]]** (`11_DB_Catalog/`) — [[Metric Dictionary]] · [[Join Rules]] · Query Guide · Schema Reference · Lookups ครบ 9 ฐาน แยกโฟลเดอร์ตาม BU (snapshot 2026-11-18)
+
 ### ระบบต้นทาง — `02_System`
 
 | อยากรู้ | เปิด |
@@ -163,6 +165,9 @@
 09_Issues/      คำถามที่ยังไม่มีคำตอบ · งานค้าง · ความเสี่ยง
 10_AI-ML/       AI-ML Index · How AI Assistant Works · Train vs Prompting · Text-to-SQL Fine-tune
                 EV7 Taxi Q&A Notebook / Design · ITEC Model - Run on EC2 · BaNANA IT AI Assistant
+11_DB_Catalog/  DB Catalog · Metric Dictionary · Join Rules
+                ต่อฐาน: Retail (ITEC-Rep · ITEC-MIS · CRM) · UFUND (K2 · ITOS) · ERP (D365 ×2) · EV (GI Core · EV7)
+                แต่ละฐาน = Query Guide · Schema Reference · Lookups · dictionary/cookbook เดิม · _data/ (CSV)
 99_Archive/     ของเก่าที่เลิกใช้แล้ว
 ```
 

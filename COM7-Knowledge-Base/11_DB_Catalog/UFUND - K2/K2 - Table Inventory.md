@@ -3,13 +3,13 @@
 > **ตารางที่เพิ่มหลัง survey (ตรวจ 2026-11-10):** 3 ตาราง · schema `dbo` อย่างเดียว — ตารางใหม่ทั้ง 3 เป็นตารางงาน/สำรอง:
 > `RESERVER_REPAYMENT_BACKUP_20260924` (637,177 แถว · สร้าง 24 ก.ย.) · `HISTORY_RESERVER` (151,480 · 22 ก.ย.) · `TEMP_DATA_AUTO_BILL_PAYMENT` (15,193 · 22 ก.ย.)
 > จำนวนแถวล่าสุด (2026-11-10) ของตารางที่โตมาก: `CreditScrolling_Logs_Contract` 261.8M · `ACCOUNT` 27.3M · `COLLECTION_OD` 24.3M · `TTP_VOUCHER_DETAIL` 16.1M · `TRANSACTION_REPAY` 10.3M
-> ตัวเลขแถวในตารางด้านล่างเป็นของ survey 2026-08-26 · รายการใหม่: `_raw/k2-new-tables-2026-11.csv`
+> ตัวเลขแถวในตารางด้านล่างเป็นของ survey 2026-08-26 · รายการใหม่: `11_DB_Catalog/_archive/k2_new_2026-11/k2-new-tables-2026-11.csv`
 
 **364 ตารางที่ใช้จริง** จากทั้งหมด 545 (ตัดขยะ 178 + ตารางงาน/สำรองใหม่ 3) · survey 2026-08-26
 
 > **คำอธิบายระดับ field ของตารางแกน 10 ตัว** → [[K2 - Data Dictionary]]
 > ชั้นความสำคัญ: ★★★ core 10 · ★★ สำคัญ 40 · ★ master 117 · ⛔ ระวัง 5 · ชั้นรอง 192
-ไฟล์เต็มพร้อมทุกคอลัมน์: `_raw/tables.csv` · `_raw/columns.csv` · `_raw/indexes.csv`
+ไฟล์เต็มพร้อมทุกคอลัมน์: `11_DB_Catalog/_archive/k2_2026-08/tables.csv` · `11_DB_Catalog/_archive/k2_2026-08/columns.csv` · `11_DB_Catalog/_archive/k2_2026-08/indexes.csv`
 
 **คอลัมน์ "แก้ล่าสุด"** มาจาก `sys.tables.modify_date` = วันที่ **โครงสร้าง** ถูกแก้ ไม่ใช่วันที่ข้อมูลเข้าล่าสุด
 > อ่าน usage stats ไม่ได้เพราะ user ไม่มีสิทธิ์ `VIEW SERVER STATE` — จึง **บอกไม่ได้ว่าตารางไหน application อ่านจริง** ต่างจากที่ทำกับ ITOS ได้
@@ -232,7 +232,7 @@
 | อื่น | 6 |
 
 **อ่าน SQL ของ view ไม่ได้** เพราะ user ไม่มีสิทธิ์ `VIEW_DEFINITION` — `sys.sql_modules.definition` คืน NULL
-เห็นได้แค่ชื่อกับคอลัมน์ (อยู่ใน `_raw/views.csv`)
+เห็นได้แค่ชื่อกับคอลัมน์ (อยู่ใน `11_DB_Catalog/_archive/k2_2026-08/views.csv`)
 
 View ที่น่าสนใจ: `View_GetPersonDetails` · `View_ADDRESS` · `View_PERSON` · `View_outstanding_CUSTOMER` (มี 7 variant) · `VW_GUARANTOR_ADDR_READ` · `EGG_MDM` · `EGG_BANK_STATEMENT`
 

@@ -73,28 +73,28 @@ JOIN syndpdev001.dbo.tm_Warehouse w
 
 ### คอลัมน์ของ `Transaction_FO`
 
-| # | คอลัมน์ | ชนิด | หมายเหตุ |
-|--:|---|---|---|
-| 1 | `FO-ITEMNO` | varchar(80) | รหัสสินค้าฝั่ง F&O · ไม่มีค่าว่างเลย · 116,794 ค่าไม่ซ้ำ |
-| 2 | `ITEC-ITEMNO` | varchar(160) | รหัสสินค้าฝั่ง ITEC · 110,245 ค่าไม่ซ้ำ · ว่าง 190,705 แถว |
-| 3 | `INVENTSERIALID` | varchar(160) | 🔴 ดูกับดักข้อ 3 |
-| 4 | `INVENTBATCHID` | varchar(160) | ว่าง 98.2% — ไม่ได้ใช้ |
-| 5 | `INVENTLOCATIONID` | varchar(40) | = `WarehouseId` · 2,887 ค่าไม่ซ้ำ · ไม่มีค่าว่าง |
-| 6 | `DATEPHYSICAL` | datetime2 | **วันทำรายการจริง** · ไม่มีค่าว่าง |
-| 7 | `DATEFINANCIAL` | datetime2 | วันลงบัญชี · เป็นปี 1900 อยู่ 0.37% |
-| 8 | `REFERENCECATEGORY` | bigint | รหัสตัวเลขของ `Transaction_Type` — 1:1 เป๊ะ |
-| 9 | `Transaction_Type` | varchar(200) | 10 ค่า · ดูกับดักข้อ 6 |
-| 10 | `Ref.DocNum` | varchar(400) | เลขที่เอกสาร · ว่าง 1,024,420 แถว |
-| 11 | `QTY` | decimal(38,6) | บวก = เข้า · ลบ = ออก (มีข้อยกเว้น) |
-| 12 | `costamountstd` | decimal(38,6) | ต้นทุนมาตรฐาน |
-| 13 | `COSTAMOUNTPOSTED` | decimal(38,6) | ต้นทุนที่ลงบัญชี |
-| 14 | `COSTAMOUNTADJUSTMENT` | decimal(38,6) | ปรับทีหลัง · 97–99% เป็น 0 |
-| 15 | `RealCost` | decimal(38,6) | **ใช้ตัวนี้** = posted + adjustment |
-| 16 | `InventTrans_RECID` | bigint | **ไม่ซ้ำทั้งตาราง** = grain ของตาราง |
-| 17 | `TransOrigin_RECID` | bigint | ซ้ำได้ · 234,021,681 ค่าไม่ซ้ำ |
-| 18 | `inventdimid` | varchar(400) | 74 ล้านค่าไม่ซ้ำ · ยังไม่รู้ว่าใช้ทำอะไร |
-| 19 | `Transorigin_Sinkdate` | datetime2 | วันที่ข้อมูลไหลเข้า — ใช้วัดความสด |
-| 20 | `CompanyCode` | varchar(16) | **ตัวเดียวที่บอก BU ได้** |
+|   # | คอลัมน์                | ชนิด          | หมายเหตุ                                                   |
+| --: | ---------------------- | ------------- | ---------------------------------------------------------- |
+|   1 | `FO-ITEMNO`            | varchar(80)   | รหัสสินค้าฝั่ง F&O · ไม่มีค่าว่างเลย · 116,794 ค่าไม่ซ้ำ   |
+|   2 | `ITEC-ITEMNO`          | varchar(160)  | รหัสสินค้าฝั่ง ITEC · 110,245 ค่าไม่ซ้ำ · ว่าง 190,705 แถว |
+|   3 | `INVENTSERIALID`       | varchar(160)  | 🔴 ดูกับดักข้อ 3                                           |
+|   4 | `INVENTBATCHID`        | varchar(160)  | ว่าง 98.2% — ไม่ได้ใช้                                     |
+|   5 | `INVENTLOCATIONID`     | varchar(40)   | = `WarehouseId` · 2,887 ค่าไม่ซ้ำ · ไม่มีค่าว่าง           |
+|   6 | `DATEPHYSICAL`         | datetime2     | **วันทำรายการจริง** · ไม่มีค่าว่าง                         |
+|   7 | `DATEFINANCIAL`        | datetime2     | วันลงบัญชี · เป็นปี 1900 อยู่ 0.37%                        |
+|   8 | `REFERENCECATEGORY`    | bigint        | รหัสตัวเลขของ `Transaction_Type` — 1:1 เป๊ะ                |
+|   9 | `Transaction_Type`     | varchar(200)  | 10 ค่า · ดูกับดักข้อ 6                                     |
+|  10 | `Ref.DocNum`           | varchar(400)  | เลขที่เอกสาร · ว่าง 1,024,420 แถว                          |
+|  11 | `QTY`                  | decimal(38,6) | บวก = เข้า · ลบ = ออก (มีข้อยกเว้น)                        |
+|  12 | `costamountstd`        | decimal(38,6) | ต้นทุนมาตรฐาน                                              |
+|  13 | `COSTAMOUNTPOSTED`     | decimal(38,6) | ต้นทุนที่ลงบัญชี                                           |
+|  14 | `COSTAMOUNTADJUSTMENT` | decimal(38,6) | ปรับทีหลัง · 97–99% เป็น 0                                 |
+|  15 | `RealCost`             | decimal(38,6) | **ใช้ตัวนี้** = posted + adjustment                        |
+|  16 | `InventTrans_RECID`    | bigint        | **ไม่ซ้ำทั้งตาราง** = grain ของตาราง                       |
+|  17 | `TransOrigin_RECID`    | bigint        | ซ้ำได้ · 234,021,681 ค่าไม่ซ้ำ                             |
+|  18 | `inventdimid`          | varchar(400)  | 74 ล้านค่าไม่ซ้ำ · ยังไม่รู้ว่าใช้ทำอะไร                   |
+|  19 | `Transorigin_Sinkdate` | datetime2     | วันที่ข้อมูลไหลเข้า — ใช้วัดความสด                         |
+|  20 | `CompanyCode`          | varchar(16)   | **ตัวเดียวที่บอก BU ได้**                                  |
 
 ดัชนีมี 2 ตัว — `(INVENTSERIALID, ITEC-ITEMNO, INVENTLOCATIONID, CompanyCode, DATEPHYSICAL)` และ `(FO-ITEMNO, CompanyCode)`
 เขียน `WHERE` ให้เริ่มจากคอลัมน์ซ้ายสุดของดัชนีจะเร็วกว่ามาก
@@ -252,18 +252,18 @@ join โดยไม่ทำตัวพิมพ์ให้ตรงกัน
 
 กฎ "ลบ = outbound · บวก = inbound" ใช้ได้ แต่มีข้อยกเว้น
 
-| ประเภท | refcat | แถว | QTY บวก | QTY ลบ |
-|---|--:|--:|--:|--:|
-| Sales order | 0 | 104,836,743 | **145,047** | 104,691,696 |
-| Transfer | 6 | 102,811,609 | 51,405,804 | 51,405,805 |
-| Purchase order | 3 | 40,237,824 | 40,080,789 | **157,035** |
-| Transaction | 4 | 17,461,345 | 6,104,439 | 11,356,906 |
-| Transfer order shipment | 21 | 4,840,126 | 2,420,063 | 2,420,063 |
-| Transfer order receive | 22 | 4,803,170 | 2,401,585 | 2,401,585 |
-| **Weighted average inventory closing** | 7 | 1,024,414 | 512,207 | 512,207 |
-| Counting | 13 | 43,087 | 316 | 42,771 |
-| Inventory adjustment | 5 | 32,285 | 12,376 | 19,909 |
-| Fixed assets | 20 | 29,260 | 0 | 29,260 |
+| ประเภท                                 | refcat |         แถว |     QTY บวก |      QTY ลบ |
+| -------------------------------------- | -----: | ----------: | ----------: | ----------: |
+| Sales order                            |      0 | 104,836,743 | **145,047** | 104,691,696 |
+| Transfer                               |      6 | 102,811,609 |  51,405,804 |  51,405,805 |
+| Purchase order                         |      3 |  40,237,824 |  40,080,789 | **157,035** |
+| Transaction                            |      4 |  17,461,345 |   6,104,439 |  11,356,906 |
+| Transfer order shipment                |     21 |   4,840,126 |   2,420,063 |   2,420,063 |
+| Transfer order receive                 |     22 |   4,803,170 |   2,401,585 |   2,401,585 |
+| **Weighted average inventory closing** |      7 |   1,024,414 |     512,207 |     512,207 |
+| Counting                               |     13 |      43,087 |         316 |      42,771 |
+| Inventory adjustment                   |      5 |      32,285 |      12,376 |      19,909 |
+| Fixed assets                           |     20 |      29,260 |           0 |      29,260 |
 
 - Sales order ที่ QTY บวก = **รับคืน/ยกเลิกบิล**
 - Purchase order ที่ QTY ลบ = **คืนของให้ผู้ขาย**

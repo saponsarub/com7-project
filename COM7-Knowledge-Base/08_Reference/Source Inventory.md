@@ -86,7 +86,7 @@ vault เวอร์ชันแรกอ้างไฟล์นี้เป�
 | 33 | อีเมล Tanapol.T (ทีม Inno) 4 พ.ย. 2026 *"ขอสิทธิ์การ connect CRM database"* | host ฐาน CRM (Aurora MySQL read-only) · user 3 คน · คู่มือ + key Outline VPN | เข้าฐาน CRM — **รหัสและ key ไม่จดลง vault** → [[CRM Customer Field Survey]] |
 | 32 | `Copy of ITEC data requirement_reply1.xlsx` | แบบสำรวจ 77 ฟิลด์ที่ Data Lake ต้องการจากค้าปลีก + คำตอบจากเจ้าของระบบ | 39 มี / 4 ทดแทน / 21 ไม่มี / 13 ไม่ตอบ → [[ITEC Data Requirement Survey]] |
 
-**ไฟล์ผลลัพธ์:** `02_System/_raw/itec-views.csv` · `02_System/_raw/itec-columns.csv`
+**ไฟล์ผลลัพธ์:** `11_DB_Catalog/_archive/itec_mis_2026-08/itec-views.csv` · `11_DB_Catalog/_archive/itec_mis_2026-08/itec-columns.csv`
 
 ---
 

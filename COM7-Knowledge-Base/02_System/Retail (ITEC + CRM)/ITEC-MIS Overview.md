@@ -314,7 +314,7 @@ Counting 43,087 · Inventory adjustment 32,133 · Fixed assets 28,736
 | สคริปต์ | ทำอะไร |
 |---|---|
 | `scripts/itec/itec_probe.py` | หาว่าฐานไหน/สิ่งใดเข้าถึงได้ |
-| `scripts/itec/itec_survey.py` | ดึงรายชื่อ view · คอลัมน์ · จำนวนแถว → `_raw/itec-views.csv` · `_raw/itec-columns.csv` |
+| `scripts/itec/itec_survey.py` | ดึงรายชื่อ view · คอลัมน์ · จำนวนแถว → `11_DB_Catalog/_archive/itec_mis_2026-08/itec-views.csv` · `11_DB_Catalog/_archive/itec_mis_2026-08/itec-columns.csv` |
 | `scripts/itec/itec_profile.py` | โปรไฟล์ค่าจริงของ dimension |
 | `scripts/itec/itec_joins.py` | ทดสอบเส้นทาง join และ grain |
 

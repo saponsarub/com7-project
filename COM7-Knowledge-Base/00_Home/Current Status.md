@@ -4,6 +4,22 @@
 
 ---
 
+## 🆕 อัปเดต 2026-11-27 — SSOT ลูกค้า CRM: master มี crm_id / cuscode · รหัสกฎจับคู่
+
+- `gold.customer_master` เพิ่ม `crm_id` · `cuscode` (ตัวหลัก) + `n_crm_id` · `n_cuscode` · เลข `master_id` = `unique_customer_id` ใน `gold.mkt_crm_map` (ตรงกัน 100%)
+- `mkt_crm_map.match_by` เป็นรหัสกฎ R0–R7 · BASE · NONE → คำอธิบายในตาราง `gold.match_rule`
+- กฎ R0 ต้องมีหลักฐานชื่อ/เลขบัตร (อีเมลหรือเบอร์อย่างเดียวไม่รวม) → คนที่ชื่อต่างกัน ≥ 5 ชื่อในกลุ่มเดียว เหลือ 13 จาก ~800
+- วันเกิด 1980-01-01 (default ของ CRM) ไม่คิดช่วงอายุ · รอบกลางคืนเพิ่มขั้นสร้าง mapping ให้ MKT (เดิมไม่ได้รัน)
+- ยังรอ: สิทธิ์อ่านฐาน CRM บน .84 · ITEC UNMASK · GI Core silver
+- รายละเอียด → [[SSOT Customer Pipeline]]
+
+## 🆕 อัปเดต 2026-11-26 — SSOT ลูกค้า: CRM ครบถึง gold · GI Core silver พร้อม
+
+- CRM: bronze → silver → gold รันจริงบน 250 · รอบกลางคืน 01:00 · ตาราง mapping ให้ทีม MKT (`gold.mkt_crm_map`)
+- GI Core: โค้ด silver พร้อม (dry-run ผ่าน) · gold รองรับหลาย BU แล้ว (`customer_master` ตารางเดียว)
+- ITEC: รอสิทธิ์ UNMASK `Customer2` · ฐาน CRM ของ MKT บน .84 รอสิทธิ์อ่าน
+- รายละเอียด → [[SSOT Customer Pipeline]]
+
 ## 🆕 อัปเดต 2026-11-10 — SSOT ย้ายจาก AWS มาเครื่อง PC + MySQL
 
 **ตัดสินใจ:** โปรเจค SSOT **ไม่ทำบน AWS แล้ว** — ไม่ผ่าน POC และไม่ผ่านงบประมาณ
