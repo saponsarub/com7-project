@@ -72,5 +72,5 @@ const FALLBACK_STYLE = {      // used when the vector style cannot be fetched
    endpoint = URL of the agent API (scripts/taxi/server/app.py → POST /api/agent)
    null     = auto: use '/api/agent' when the page is served over http(s) and /api/health answers,
               otherwise the built-in offline assistant (rule-based, no data leaves the browser) */
-const AI = Object.assign({ endpoint: null, health: '/api/health', timeoutMs: 45000 },
+const AI = Object.assign({ endpoint: null, health: '/api/health', timeoutMs: 150000 },     // one request can run several server-side steps
   (window.EV7_CONFIG && window.EV7_CONFIG.ai) || {});

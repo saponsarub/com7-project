@@ -6,7 +6,7 @@
 ภาพรวมระบบ → [[ITEC-MIS Overview]] · SQL ที่ใช้ได้จริง → [[ITEC-MIS - Query Cookbook]]
 
 ชนิดข้อมูลและจำนวนแถวมาจากการ query ฐานจริงเมื่อ 2026-08-28
-ไฟล์ดิบ: `_raw/itec-views.csv` · `_raw/itec-columns.csv`
+ไฟล์ดิบ: `11_DB_Catalog/_archive/itec_mis_2026-08/itec-views.csv` · `11_DB_Catalog/_archive/itec_mis_2026-08/itec-columns.csv`
 
 ---
 

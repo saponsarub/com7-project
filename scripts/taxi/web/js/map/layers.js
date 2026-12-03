@@ -55,14 +55,16 @@ function onZoomScale() {
 
 /* ── one vehicle selected: the others are faded ('dim') or not drawn ('hide') ── */
 const hideOthers = () => S.sel >= 0 && S.others === 'hide';
-const alphaOf = (v, a) => S.sel >= 0 && v !== S.sel ? Math.round(a * 0.16) : a;
+/* one car selected → the rest fade · the assistant picked a group (S.highlight) → cars outside the group fade */
+const alphaOf = (v, a) => S.sel >= 0 ? (v !== S.sel ? Math.round(a * 0.16) : a)
+  : S.highlight && S.highlight.size && !S.highlight.has(v) ? Math.round(a * 0.22) : a;
 const nowData = () => hideOthers() ? NOW.filter(d => d.v === S.sel) : NOW;
 
 function render() {
   if (!deckOverlay || !D) return;
   syncClearAll();                                                   // ui/filters.js — any filter or highlight shows on the map, so check here
   if (ZB < 0) { ZS = zoomScale(); ZB = Math.round(ZS * 20); }
-  const layers = [], focus = [S.sel, S.others, ZB];
+  const layers = [], focus = [S.sel, S.others, ZB, S.highlight];
   if (S.choro) {
     const geo = S.level === 'prov' ? D.geo.prov : D.geo.dist;
     const idxOf = S.level === 'prov' ? pcToProv : pcToDist;
@@ -116,26 +118,19 @@ function render() {
       if (d && d.v === S.sel) { const p = snappedAt(S.sel, S.T); if (p) { d.x = p[0]; d.y = p[1]; if (isMoving(d.i) || p[2] != null) d.h = p[2]; } }
     }
     const puck = !!D.cols.head && ZS >= 0.8;
-    // arrow = moving car (when zoomed in enough) · the selected car always gets one, so a tracked car shows its heading even parked
-    const asArrow = d => !!D.cols.head && (d.v === S.sel || (puck && isMoving(d.i)));
+    // arrow = moving car (when zoomed in enough) · the selected car is drawn separately as a car model (selCarLayers)
     const sel = S.sel >= 0 ? data.find(d => d.v === S.sel) : null;
+    const asArrow = d => !!D.cols.head && d.v !== S.sel && puck && isMoving(d.i);
     if (use3DCars()) {                                              // tilted + zoomed in: 3D taxis facing their way
       layers.push(...car3dLayers(data));
-      if (S.highlight && S.highlight.size) layers.push(new deck.ScatterplotLayer({
-        id: 'hl', data: nowData().filter(d => S.highlight.has(d.v)), radiusUnits: 'pixels', getRadius: 18, stroked: true, filled: false,
-        getLineColor: [214, 51, 108, 255], lineWidthUnits: 'pixels', getLineWidth: 2.5, getPosition: d => [d.x, d.y],
-        updateTriggers: { getPosition: S.T, data: S.highlight } }));
+      if (S.highlight && S.highlight.size) layers.push(hlLayer());
+      if (sel) layers.push(selLabel(sel, 34));
       overlayLayers(layers);
       deckOverlay.setProps({ layers });
       return;
     }
-    if (sel) layers.push(new deck.ScatterplotLayer({                // halo under the selected car
-      id: 'sel-halo', data: [sel], radiusUnits: 'pixels', billboard: true, getRadius: 13, stroked: true, lineWidthUnits: 'pixels', getLineWidth: 2,
-      getPosition: d => [d.x, d.y], getFillColor: d => rgba(COL[d.st], 50), getLineColor: d => rgba(COL[d.st], 210),
-      updateTriggers: { getPosition: S.T, getFillColor: S.T, getLineColor: S.T },
-    }));
     layers.push(new deck.ScatterplotLayer({
-      id: 'now', data: data.filter(d => !asArrow(d)), pickable: true, radiusUnits: 'pixels', billboard: true,
+      id: 'now', data: data.filter(d => !asArrow(d) && d.v !== S.sel), pickable: true, radiusUnits: 'pixels', billboard: true,
       getPosition: d => [d.x, d.y],
       getRadius: d => d.v === S.sel ? 5 : Math.max(1, 2 * ZS),
       getFillColor: d => rgba(COL[d.st], alphaOf(d.v, d.v === S.sel ? 255 : 235)),
@@ -145,16 +140,40 @@ function render() {
       updateTriggers: { getPosition: S.T, getFillColor: [S.T, focus], getRadius: focus, getLineColor: [S.T, focus], getLineWidth: [S.T, focus] },
     }));
     if (D.cols.head) layers.push(...puckLayers(data.filter(asArrow)));
-    if (S.highlight && S.highlight.size) {                          // vehicles picked by the assistant
-      layers.push(new deck.ScatterplotLayer({
-        id: 'hl', data: nowData().filter(d => S.highlight.has(d.v)), radiusUnits: 'pixels', getRadius: 15,
-        stroked: true, filled: true, getFillColor: [214, 51, 108, 35], getLineColor: [214, 51, 108, 255], lineWidthUnits: 'pixels', getLineWidth: 2.5,
-        getPosition: d => [d.x, d.y], updateTriggers: { getPosition: S.T, data: S.highlight },
-      }));
-    }
+    if (S.highlight && S.highlight.size) layers.push(hlLayer());   // vehicles picked by the assistant: a thin ring, the rest fade
+    if (sel) layers.push(...selCarLayers(sel));
   }
   overlayLayers(layers);
   deckOverlay.setProps({ layers });
+}
+/* the assistant's group of cars: a thin ring just around each dot (the others are faded by alphaOf) */
+function hlLayer() {
+  return new deck.ScatterplotLayer({
+    id: 'hl', data: nowData().filter(d => S.highlight.has(d.v)), radiusUnits: 'pixels', billboard: true,
+    getRadius: Math.max(5, 7 * ZS), stroked: true, filled: false,
+    getLineColor: [214, 51, 108, 255], lineWidthUnits: 'pixels', getLineWidth: 2,
+    getPosition: d => [d.x, d.y], updateTriggers: { getPosition: S.T, getRadius: ZB },
+  });
+}
+/* the selected car: a top-view car model in its status colour, nose = heading, dark rim (red = outside the zone) + plate label */
+function selCarLayers(sel) {
+  const trig = [S.T, S.sel];
+  return [
+    iconLayer('sel-car-o', 'car', [sel], d => [d.x, d.y], d => d.h || 0, 46,
+      d => d.out ? [217, 58, 64, 255] : [16, 35, 26, 235], trig),
+    iconLayer('sel-car', 'car', [sel], d => [d.x, d.y], d => d.h || 0, 40, d => rgba(COL[d.st], 255), trig, true),
+    selLabel(sel, 30),
+  ];
+}
+function selLabel(sel, dy) {
+  return new deck.TextLayer({
+    id: 'sel-label', data: [sel], getPosition: d => [d.x, d.y], getText: d => plateOf(d.v) || '',
+    getSize: 13, fontWeight: 600, fontFamily: 'IBM Plex Sans Thai, sans-serif', characterSet: 'auto',
+    getPixelOffset: [0, -dy], getColor: [16, 35, 26, 255], billboard: true,
+    background: true, getBackgroundColor: [255, 255, 255, 240], backgroundPadding: [6, 3, 6, 3],
+    getBorderColor: [16, 35, 26, 90], getBorderWidth: 1,
+    updateTriggers: { getPosition: S.T, getText: S.sel },
+  });
 }
 
 /* ── direction icons ────────────────────────────────────────────────
@@ -164,11 +183,16 @@ function render() {
    arrow = small chevron along the selected car's route                                                   */
 const ICONS = {
   url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="64" viewBox="0 0 192 64">'
     + '<path d="M32 4 L56 58 L32 46 L8 58 Z" fill="#fff"/>'
-    + '<path d="M96 8 L114 52 L96 41 L78 52 Z" fill="#fff"/></svg>'),
+    + '<path d="M96 8 L114 52 L96 41 L78 52 Z" fill="#fff"/>'
+    // car seen from above, nose up: body with windscreen + rear window cut out (the map shows through) · mirrors
+    + '<g transform="translate(128 0)" fill="#fff"><path fill-rule="evenodd" d="M22 3 Q32 0 42 3 Q47 5 47 12 L47 54 Q47 61 40 62 L24 62 Q17 61 17 54 L17 12 Q17 5 22 3 Z'
+    + ' M21 21 Q32 16 43 21 L41 29 Q32 26 23 29 Z M23 47 Q32 49 41 47 L42 54 Q32 56 22 54 Z"/>'
+    + '<path d="M13 22 L17 21 L17 26 L13 26 Z M51 22 L47 21 L47 26 L51 26 Z"/></g></svg>'),
   map: { puck: { x: 0, y: 0, width: 64, height: 64, anchorY: 34, mask: true },
-         arrow: { x: 64, y: 0, width: 64, height: 64, anchorY: 32, mask: true } },
+         arrow: { x: 64, y: 0, width: 64, height: 64, anchorY: 32, mask: true },
+         car: { x: 128, y: 0, width: 64, height: 64, anchorY: 32, mask: true } },
 };
 const PUCK_PX = 12;                                                  // puck height at zoom ≥ 12
 const puckPx = () => PUCK_PX * ZS * ZS;                              // shrinks faster than dots when zooming out
@@ -263,34 +287,52 @@ function trackLayers(v) {
   if (last !== ci) ends.push({ i: last, k: 'e' });                  // end of the route ≠ where the car is now
   const dotted = live ? past : ahead;
   const solid = live ? [] : past;
+  const dots = dotted.flatMap(p => dashes(p, 0.5, 7));
+  const close = map.getZoom() >= 15;                                 // every GPS point only when zoomed right in — else it is clutter
   return [
+    // white casing under the route → readable on the light, street and satellite maps alike
+    new deck.PathLayer({
+      id: 'track-case', data: solid, getPath: p => p, widthUnits: 'pixels', getWidth: 8.5,
+      getColor: [255, 255, 255, 235], capRounded: true, jointRounded: true, updateTriggers: { getPath: [trig, !!snap] },
+    }),
     // History: driven part = solid
     new deck.PathLayer({
-      id: 'track-line', data: solid, getPath: p => p, widthUnits: 'pixels', getWidth: 3.5,
-      getColor: [...TRK_RGB, snap ? 220 : 190], capRounded: true, jointRounded: true, updateTriggers: { getPath: [trig, !!snap] },
+      id: 'track-line', data: solid, getPath: p => p, widthUnits: 'pixels', getWidth: 4.5,
+      getColor: [...TRK_RGB, 235], capRounded: true, jointRounded: true, updateTriggers: { getPath: [trig, !!snap] },
     }),
-    // History: part still ahead of the cursor · Live: the last hour driven = small round dots (fixed on-screen spacing)
+    // History: part still ahead of the cursor · Live: the last hour driven = round dots (fixed on-screen spacing)
     new deck.PathLayer({
-      id: 'track-dash', data: dotted.flatMap(p => dashes(p, 0.5, 7)), getPath: p => p, widthUnits: 'pixels', getWidth: 4,
-      getColor: live ? [...TRK_RGB, 235] : [...TRK_RGB, 140], capRounded: true, jointRounded: true,
-      updateTriggers: { getPath: [trig, !!snap, Z2], getColor: live, getWidth: live },
+      id: 'track-dash-case', data: dots, getPath: p => p, widthUnits: 'pixels', getWidth: 8,
+      getColor: [255, 255, 255, 230], capRounded: true, jointRounded: true, updateTriggers: { getPath: [trig, !!snap, Z2] },
+    }),
+    new deck.PathLayer({
+      id: 'track-dash', data: dots, getPath: p => p, widthUnits: 'pixels', getWidth: 5,
+      getColor: live ? [...TRK_RGB, 240] : [...TRK_RGB, 150], capRounded: true, jointRounded: true,
+      updateTriggers: { getPath: [trig, !!snap, Z2], getColor: live },
     }),
     new deck.ScatterplotLayer({
       id: 'track', data: idx, radiusUnits: 'pixels', getRadius: 2.4, stroked: true, lineWidthUnits: 'pixels', getLineWidth: 0.5,
-      getPosition: i => [POS[2 * i], POS[2 * i + 1]], getFillColor: col,
+      getPosition: i => [POS[2 * i], POS[2 * i + 1]], getFillColor: col, visible: close,
       getLineColor: [255, 255, 255, 180], pickable: true,
       updateTriggers: { getFillColor: trig, getPosition: trig },
     }),
-    iconLayer('track-dir-o', 'arrow', arrows, atIdx, headDeg, 16, [...TRK_RGB, 235], trig),
-    iconLayer('track-dir', 'arrow', arrows, atIdx, headDeg, 10, [255, 255, 255, 255], trig),
-    // ○ start of the route · ■ end of the route (only when the car is somewhere else now)
+    iconLayer('track-dir-o', 'arrow', arrows, atIdx, headDeg, 20, [...TRK_RGB, 255], trig),
+    iconLayer('track-dir', 'arrow', arrows, atIdx, headDeg, 11, [255, 255, 255, 255], trig),
+    // ○ start of the route · ● end of the route (only when the car is somewhere else now) — each with its time
     new deck.ScatterplotLayer({
       id: 'track-ends', data: ends, radiusUnits: 'pixels',
-      getRadius: d => d.k === 'e' ? 6 : 7, stroked: true, filled: true, lineWidthUnits: 'pixels', getLineWidth: 2.5,
+      getRadius: 7, stroked: true, filled: true, lineWidthUnits: 'pixels', getLineWidth: 3,
       getPosition: d => [POS[2 * d.i], POS[2 * d.i + 1]],
-      getFillColor: d => d.k === 'e' ? [...TRK_RGB, 235] : [255, 255, 255, 220],
+      getFillColor: d => d.k === 'e' ? [...TRK_RGB, 255] : [255, 255, 255, 255],
       getLineColor: d => d.k === 'e' ? [255, 255, 255, 255] : [...TRK_RGB, 255],
       updateTriggers: { getPosition: trig },
+    }),
+    new deck.TextLayer({
+      id: 'track-ends-t', data: ends, getPosition: d => [POS[2 * d.i], POS[2 * d.i + 1]],
+      getText: d => (d.k === 's' ? 'เริ่ม ' : 'ล่าสุด ') + fHM(TT[d.i]), characterSet: 'auto',
+      getSize: 12, fontWeight: 600, fontFamily: 'IBM Plex Sans Thai, sans-serif', getPixelOffset: [0, 18],
+      getColor: [16, 35, 26, 255], background: true, getBackgroundColor: [255, 255, 255, 235], backgroundPadding: [5, 2, 5, 2],
+      updateTriggers: { getPosition: trig, getText: trig },
     }),
     // the real route ahead is already drawn dashed → drop the estimated route line (keep the A / B / ? markers)
     ...tripLayers(v).filter(l => !(ahead.length && l.id === 'trip-line')),

@@ -15,16 +15,18 @@
 | 1.1.1 | [[ITEC Overview]] | **Done** | Data Team |
 | 1.1.2.1 | [[K2 Overview\|K2]] (UFund) | **Done** (survey ฐานจริง 2026-08-26) | MIS-Fintech |
 | 1.1.2.2 | [[ITOS Overview\|ITOS]] (UFund) | **ตอบแบบสำรวจฟิลด์ลูกค้าแล้ว 2026-09-04** (53 มี · 31 ทดแทน · 14 ไม่มี) | K.Ton |
-| 1.1.3 | [[EV Business\|GI Core]] | Todo | Punt, Nut |
+| 1.1.3 | [[GI Core Overview\|GI Core]] | **Done** (สำรวจ + ตรวจข้อมูลฐานจริง `aion` 2026-11-18) | Punt, Nut |
 | 1.1.4 | [[D365 F&O Overview\|D365 F&O]] | **Done** (survey ฐานจริง 2026-09-23) | MIS-ERP |
-| 1.1.5 | [[EV Business\|EV7]] | Todo | **ไม่มีชื่อในตาราง** |
+| 1.1.5 | [[EV7 Taxi DB Overview\|EV7]] | **ฐาน EV7 Taxi สำรวจแล้ว 2026-11-18** (สัญญา · งวด · GPS) · EV7CORE / EV7 tracking ยังไม่มีสิทธิ์ | **ไม่มีชื่อในตาราง** |
 | 1.1.6.1 | [[iCare Insurance (ICI)\|iCare]] — Insurance | Todo | P.Pui |
 | 1.1.6.2 | [[ICS (iCare Service)]] — Mobile Service | **ประชุมภาพรวมแล้ว 2026-09-11** · data field survey กำลังตามมา | P.Pui |
 | 1.1.7 | [[Other Systems\|SAP B1]] | Todo | K.Benz |
 | 1.2.1 | [[CRM Overview\|7Club+/CRM]] | **มี data dictionary แล้ว 2026-08-28** (3 ตาราง 61 ฟิลด์) · **ต่อฐานได้แล้ว 2026-11** (Aurora MySQL 8.0 read-only ผ่าน Outline VPN) · เหลือ coverage | P.Por |
 | 1.2.2 | [[Other Systems\|Tech Trade]] | Todo | K.Koj, K.Poj |
 
-**เสร็จ 3 จาก 11** — งานนี้เป็นคอขวดของทุกอย่าง
+**เสร็จ 4 จาก 11** (+ EV7 บางส่วน) — งานนี้เป็นคอขวดของทุกอย่าง
+
+> GI Core เลื่อนเป็น Done เพราะสำรวจฐาน `aion` โดยตรง + ตรวจความถูกต้องข้ามฐานกับ EV7 เมื่อ 2026-11-18 ผลอยู่ที่ [[GI Core Overview]] — **ยังไม่มีเอกสารจากทีม GI ยืนยัน**
 
 > D365 เลื่อนเป็น Done เพราะสำรวจ `PROJECT_1` + `syndpdev001` โดยตรงเมื่อ 2026-09-23
 > ผลอยู่ที่ [[D365 F&O Overview]] — **ยังไม่มีเอกสารจาก MIS-ERP ยืนยัน** สถานะนี้อ้างจากการสำรวจของทีมเราเอง
@@ -40,7 +42,8 @@
 | [[ITEC-Rep Overview\|ITEC]] | ค้าปลีก IT | **2026-11: ตัวหลัก = ITEC-Rep `SSSynced50`** (SQL Server 2017 · 472 ตาราง · เกือบ real-time) · เดิม: [[ITEC-MIS Overview\|ITEC-MIS]] บน **SQL Server 2025** · เปิดให้เห็นเฉพาะ **23 view · 297 คอลัมน์ ไม่มี table** · star schema พร้อมชั้น clean · บรรทัดขาย 79.8M · สาขา 3,205 · สินค้า 216,009 | **Confirmed** | survey ฐานจริง 2026-08-28 · ความพร้อมฟิลด์ **39/77 มี · 4 ทดแทน · 21 ไม่มี · 13 ไม่ตอบ** |
 | [[K2 Overview\|K2]] | สินเชื่อเช่าซื้อ IT **(legacy — ปิดสิ้นปี 2026)** | ฐาน `HPCOM7` · **545 tables · 288,205 สัญญา · 343,249 เลขบัตรไม่ซ้ำ** · กลุ่มหลักคือนักศึกษา | **Confirmed** | survey ฐานจริง 2026-08-26 |
 | [[ITOS Overview\|ITOS]] | สินเชื่อ (collection) | `ILOAN_COLLECTION` 55 tables · ลูกค้า 165,722 ราย | Confirmed | schema wiki |
-| [[EV Business\|GI Core]] | EV / AION | ระบบหลักปัจจุบันฝั่ง GI · MySQL 166 Prisma models | Confirmed | schema.prisma · ClickUp |
+| [[GI Core Overview\|GI Core]] | EV / AION | ระบบหลักฝั่ง GI · MySQL `aion` (DigitalOcean) · **222 ตาราง · 1.19M แถว** · ลูกค้า 88k · booking 13.6k · ใบสมัครแท็กซี่ 20k · มือถือใช้ได้ 98% · เลขบัตร 27% | **Confirmed** | survey ฐานจริง 2026-11-18 |
+| [[EV7 Taxi DB Overview\|EV7 Taxi DB]] | EV7 แท็กซี่ | SQL Server `EV7` · 50 ตาราง · 48.3M แถว (GPS 42.4M) · สัญญา 2,659 · ตารางงวด 2.6M · ตัด/คืนการชาร์จ · เชื่อม GI Core ด้วย `id_taxi` (2,843 / 2,844) | **Confirmed** | survey ฐานจริง 2026-11-16 / 18 |
 | [[D365 F&O Overview\|D365 F&O]] | ERP ทุก BU | สต็อกเคลื่อนไหวรวมศูนย์ · `Transaction_FO` **276.1M แถว · 21 CompanyCode** · 2005 ถึงปัจจุบัน · เชื่อมรหัสสินค้ากับ ITEC ได้ 100% ของแถว | **Confirmed** | survey ฐานจริง 2026-09-23 |
 | AION DMS | GI | ระบบ vendor — บันทึกประชุมเขียนว่า "ของจีน" | To Verify | ClickUp |
 | EV7CORE | EV7 | ระบุเป็นระบบแยกในปัญหาข้อมูลซ้ำ | To Verify | ClickUp |

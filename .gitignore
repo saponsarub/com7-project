@@ -59,6 +59,7 @@ scripts/itec/*/_out/
 scripts/*/_out/
 scripts/*/_out[0-9]/
 scripts/*/_data/
+scripts/ssot/*/_out/
 
 # zip ที่ build ไว้อัป Colab/Kaggle — สร้างใหม่ด้วย make_zip.py
 scripts/itec/*/*.zip
@@ -92,3 +93,9 @@ scripts/taxi/web/data/
 
 # web/js/data/ คือโค้ด (source.js · model.js) ไม่ใช่ข้อมูล — กฎ data/ ด้านบนจับผิด
 !scripts/taxi/web/js/data/
+scripts/api_lab/*/_out/
+
+# notebook ที่มีข้อมูลลูกค้าจริง / API key ใน output — ห้าม commit (3 ธ.ค. 2026)
+scripts/api_lab/c7mcp/c7mcp_basic.ipynb
+scripts/api_lab/mailboxlayer/mailboxlayer_lab.ipynb
+scripts/api_lab/numverify/numverify_lab.ipynb

@@ -78,6 +78,7 @@
 - `birth_date` ว่าง **16.81M (80%)**
   - 1 ม.ค. 63k (น่าจะเป็นค่า default `[อนุมาน]`) · ปีเป็น พ.ศ. 931 · ก่อน 1920 1,912 · อนาคต 1,116
   - ⇒ ใช้เป็นตัวช่วยยืนยัน ห้ามใช้เป็นคีย์หลัก
+  - **มติ review 2026-11-20: วันเกิดไม่ clean** — เก็บตามที่กรอก (แปลงแค่ พ.ศ. → ค.ศ.) · 1 ม.ค. ไม่ใช้เป็นคีย์ R7 แต่ค่ายังอยู่ · ดูหัวข้อ "มติจาก review 2026-11-20" ด้านล่าง
 - **คอลัมน์ที่ใช้ไม่ได้**
   - `gender` และ `tire` เป็น NULL ทุกแถว
   - `first_register_at` = `0000-00-00` ทุกแถว
@@ -153,7 +154,22 @@
 | **CRM** | `customer_master` · `members` · `member_auth` | `customer_master.id` · `members.member_id` | `citizen_no` (ซ่อน) · `identity_no` · เบอร์ | ดูข้อ 2–3 |
 | **ITEC-Rep** | `Customer2` (24.8M) | `CusCode` (PK) · `CRMID` (= CRM `members.member_id`) | `CitizenNo` / `TaxNo` · `Tel` · `Email` (unmask 2026-11-13) | ชื่อไทย 22.2M · อังกฤษ 2.49M · เบอร์ 97.7% · เลขบัตรใช้ได้ ~60% → [[ITEC-Rep Overview]] |
 | **K2** | `PERSON` (411,708) | `PERSON_ID` (PK, **ยื่นใหม่ = id ใหม่**) | `TAX_ID` · `PHONE` · `PHONE_SECOND` · `EMAIL` | cleansing 2026-11-16 → **348,167 คนไม่ซ้ำ** (รวมด้วยเลขบัตร 62,901 แถว) · เลขบัตร/มือถือ/อีเมล/วันเกิด ~100% · ชื่อไทยเท่านั้น · กลุ่มที่เลขบัตรขัดกัน 31 |
-| **ITOS** | `ext_collection.S_CUSTOMER` + `S_CUSTTEL` | `CUST_CODE` | `CUST_CARDNO` · `TEL_PHONE` | 401,925 แถว → cleansing 2026-11-16 **400,431 คนไม่ซ้ำ** · เลขบัตร + มือถือ 100% · ไม่มีอีเมลใน `ext_collection` · ชื่อไทยเท่านั้น (ช่อง EN = ชื่อไทย) |
+| **ITOS** | `ext_collection.S_CUSTOMER` + `S_CUSTTEL` | `CUST_CODE` | `CUST_CARDNO` · `TEL_PHONE` | 401,925 แถว → cleansing 2026-11-16 **400,431 คนไม่ซ้ำ** · เลขบัตร + มือถือ 100% · ชื่อไทยเท่านั้น (ช่อง EN = ชื่อไทย) · **ทะเบียนลูกค้าตัวเต็มอยู่ที่ `ILOAN_DATASOURCE.dbo.M_CUST_*`** (ดูด้านล่าง) |
+
+**ITOS ทะเบียนลูกค้าตัวเต็ม — `ILOAN_DATASOURCE.ILOAN_DATASOURCE.dbo.M_CUST_*`** (เข้าผ่าน profile `k2` · ตรวจ 2026-11-16)
+| ตาราง | แถว | เก็บอะไร |
+|---|--:|---|
+| `M_CUST_CUSTOMER` | 1.11M | ลูกค้า (`CUSTOMER_CODE` = `S_CUSTOMER.CUST_CODE` ครบ 401,914 รหัส) · ชื่อ · `IDENTITY_NO` · `BIRTHDATE` · **`EMAIL_ADDRESS` ใช้ได้ ~100%** · `LINE_ID` · ฟิลด์นิติบุคคล · สร้าง 2025–2026 |
+| `M_CUST_PHONE_NO` | 1.12M | เบอร์โทร |
+| `M_CUST_ADDRESS` | 4.43M | ที่อยู่ + `PROVINCE_CODE` / `DISTRICT_CODE` / `SUBDISTRICT_CODE` |
+| `M_CUST_OCCUPATION` | 1.11M | อาชีพ / รายได้ |
+| `M_CUST_EMAIL_HISTORY` | 18k | ประวัติเปลี่ยนอีเมล |
+
+- `M_CUST_CUSTOMER` มีลูกค้า 1.11M = ผู้สมัครทั้งหมด · `S_CUSTOMER` (402k) = เฉพาะคนที่มีสัญญา
+- **cleansing จาก `M_CUST_*` (2026-11-16 · `scripts/itos/itos_customer_cleansing.ipynb`): 1,108,807 แถว → 920,744 คนไม่ซ้ำ** · รวมด้วยเลขบัตร 187,805 (สมัครซ้ำได้รหัสใหม่) · มีสัญญา 400,431 คน (43%) · เลขบัตร/มือถือ/อีเมล ~100% · วันเกิด 99% · กลุ่มเลขบัตรขัดกัน 0
+  - ผู้สมัครที่ยังไม่มีสัญญานับเป็นลูกค้า SSOT โดยติดธง `has_contract`
+- อีเมลไม่ซ้ำ 932,924 · อีเมลที่ใช้ร่วม ≥ 5 คน 3,375 อีเมล (26k แถว — อีเมลร้าน/พนักงานกรอกแทน)
+- `CUSTOMER_TYPE_ID` = CT1 เกือบทั้งหมด (บุคคล) · `CUSTOMER_STATUS` ว่างทุกแถว
 | **D365 F&O** | `tm_Customer` (~104k) | **`(SysCompanyId, CustomerAccount)` composite** | `TaxId` — **ถูก mask** | เป็นลูกค้า B2B / บัญชีหน้าร้าน ไม่ใช่บุคคล |
 
 ### ทางเชื่อมที่ยืนยันแล้ว
@@ -233,7 +249,7 @@ CRM member_auth.identity_no ══ K2 TAX_ID / ITOS CUST_CARDNO
 | ห้าม | ชื่ออย่างเดียว · อีเมลอย่างเดียว · เบอร์ที่อยู่ในกลุ่มใหญ่ (> 5 แถว) / เบอร์สาขา / placeholder | ไม่ merge |
 
 **normalize ก่อนเทียบ**
-- ตัดคำนำหน้า เก็บไว้ใน `title`
+- ตัดคำนำหน้าออกจากชื่อที่ใช้เทียบ แต่**เก็บไว้**ใน `title` + `title_gender` + `title_marital` (มติ review 2026-11-20)
 - ตัดช่องว่าง จุด ขีด · ตัวพิมพ์เล็ก
 - เบอร์ใช้กฎในข้อ 2
 - อีเมล trim + lower
@@ -242,9 +258,51 @@ CRM member_auth.identity_no ══ K2 TAX_ID / ITOS CUST_CARDNO
 - **การรวมผิดคน (over-merge) อันตรายกว่าการไม่รวม** — ยอดซื้อและข้อมูลส่วนตัวจะไปผิดคน เรื่องนี้อยู่ใน [[Customer Identity]] หัวข้อ "The two error types are not equal"
 - ห้ามลบหรือแก้แถวต้นทาง ให้ทำตาราง xref ที่ unmerge ได้
 
+### มติจาก review 2026-11-20 (comment บนสไลด์ CRM cleansing)
+
+**1. แถว #3 ในสไลด์ "How We Count Unique" (สมชาย ใจดี ↔ Somchai Jaidee) รู้ได้ไงว่าเป็นคนเดียวกัน · ใช้ AI ไหม**
+ไม่ใช้ AI — เป็นกฎตายตัว **R6 ข้ามภาษา** ใน `cleanse.py` (union-find) ต้องผ่านครบ 3 ข้อ:
+1. เบอร์มือถือ (หรืออีเมล) เดียวกันหลัง normalize · เบอร์/อีเมลที่มี ≥ 5 ชื่อไม่ใช้
+2. อักษรต้นของชื่อ**และ**นามสกุลอยู่กลุ่มเสียงเดียวกัน (ส ศ ษ ซ = S · จ ฉ ช = J/C · ก ข ค = K/G · ป พ = P · ต ท ธ = T …) เช่น สมชาย→S ใจดี→J ตรงกับ Somchai→S Jaidee→J
+3. บนเบอร์นั้นมีชื่อไทย 1 แบบ และชื่ออังกฤษ 1 แบบพอดี — ถ้ามีชื่อไทย 2 แบบขึ้นไป ไม่รวม
+
+ผล: customer_master 65,380 · members 5,707 · member_auth 902 แถว (2.6% ของการรวมใน customer_master)
+**ข้อจำกัด:** เทียบแค่อักษรต้น ยังไม่ได้วัด precision → ก่อนใช้จริงต้องสุ่มตรวจ 200 คู่ · ขั้นต่อไปใช้ romanization เต็ม (PyThaiNLP + Thai soundex) ทดสอบกับแถว ITEC ที่มีชื่อไทยและอังกฤษใต้เลขบัตรเดียวกัน
+
+**2. คำนำหน้า — ตัดออกจากชื่อได้ แต่ต้องเก็บไว้** เพื่อ reconcile กับเพศ และบอกสถานะแต่งงาน
+- เก็บ `title_std` · `title_gender` (M/F) · `title_marital`: นาง/Mrs = เคยสมรส (หย่า/หม้ายยังใช้ นาง ได้) · นางสาว/Miss = โสด · ด.ช./ด.ญ. = เด็ก · นาย/Mr/Ms/คุณ/ดร. = บอกไม่ได้
+- เพศจากคำนำหน้าขัดกับคอลัมน์เพศ (`M|F` / `F|M`) → ส่งตรวจ ไม่แก้อัตโนมัติ
+- รหัสคำนำหน้า K2 `PERSON.PREFIX` → `MT_PREFIX`: 1 นาย · 2 นาง · 3 นางสาว · 4 อื่น ๆ · `SEX` → `MT_GENDER`: 1 ชาย · 2 หญิง
+- ITOS `M_CUST_CUSTOMER` มี `TITLE_ID` · `GENDER_ID` · `MARITAL_STATUS_ID` (สถานะสมรสจริง) — ใช้รหัสเดียวกับ K2 `[อนุมาน]` ต้องยืนยันกับทีม ITOS
+
+**3. วันเกิด — ไม่ clean** กรอกอะไรมายึดตามนั้น
+- เหตุผลจากทีม: ผู้สูงอายุ (ราว 60+) หลายคนมีวันเกิดในบัตรเป็น 1 ม.ค. ขณะที่บางคนเกิด 1 ม.ค. จริง
+- 1 ม.ค. ไม่ใช้เป็นคีย์ยืนยันตัวตน (R7) เพราะแยกจริง/default ไม่ได้ — แต่ค่าวันเกิดยังเก็บ
+- นับ 1 ม.ค. รายช่วงอายุส่งทีม CRM ตัดสินว่าอยากได้วันเกิดจริงไหม · วิธีที่เสนอ: โปรวันเกิด + ยืนยันบัตรประชาชนตอนใช้สิทธิ์ที่สาขา
+- **ผลนับ CRM เต็ม (20 พ.ย.)** % วันเกิดที่เป็น 1 ม.ค. (คาด 0.27% ถ้าสุ่ม):
+
+  | อายุ | customer_master | members |
+  |---|---:|---:|
+  | <20 | 0.5% | 0.5% |
+  | 20–39 | 0.7% | 0.7% |
+  | 40–59 | 2.7% | 1.1% |
+  | 60–69 | 2.2% | 2.3% |
+  | **70+** | **12.8%** | **13.4%** |
+
+  → ผู้สูงอายุ 1 ใน 8 คนมีวันเกิด 1 ม.ค. ตรงกับที่ทีมบอก · customer_master มี **1 ม.ค. 1980 = 22,428 จาก 63,616** = ค่า default ของระบบ ไม่ใช่กรณีบัตรผู้สูงอายุ
+  → **ข้อยกเว้น 1980-01-01 (27 พ.ย. 2026):** ไม่เป็นคีย์ R7 (เหมือน 1 ม.ค. ทุกปี) และ **ไม่คิดช่วงอายุ** (`age_band` ว่าง) เพราะไม่ใช่วันเกิดจริง · ค่ายังเก็บตามที่กรอก · `ssot/cleanse.py` `DEFAULT_BIRTHS` · 1 ม.ค. ปีอื่นยังคิดช่วงอายุตามเดิม
+  K2 / ITOS 1 ม.ค. แค่ 0.3–1.0% ทุกช่วงอายุ (สมัครสินเชื่อตรวจบัตรจริง)
+- **คำนำหน้า CRM**: customer_master มีคำนำหน้าในช่องชื่อ 3.29M แถว (คุณ 2.55M · นางสาว 317k · นาย 304k) · คอลัมน์ `gender` ว่างทุกแถว → เทียบไม่ได้
+  members: นางสาว 2.81M · นาย 2.77M · นาง 577k · เพศจากคำนำหน้าขัดกับคอลัมน์ `gender` **10,579 จาก 6.12M (0.2%)** · K2 684 (0.2%) · ITOS 119 (0.01%)
+- ตัวเลข: `D:\SSOT_TEST\02_code\cleansing\_out\crm_title_birth_<วันที่>.json` (สคริปต์ `crm_title_birth_counts.py`) · สไลด์ `CRM_Cleansing_Plan_v5` หน้า 9
+
+ไฟล์ที่แก้: `ssot/cleanse.py` (`title_info` · `gender_std` · `clean_birth` คืน `date` + `age_band`) · notebook CRM · ITEC-Rep · K2 · ITOS · สไลด์ `CRM_Cleansing_Plan_v5` · `Customer_Cleansing_SSOT_v10`
+
 ---
 
 ## 6. โครงตาราง master ที่เสนอ
+
+> ที่สร้างจริงบน 250 (silver ต่อ BU · `gold.customer_xref` · `gold.customer_master` ตารางเดียว · mapping ให้ MKT) → [[SSOT Customer Pipeline]]
 
 ```
 customer_master_golden
@@ -253,6 +311,9 @@ customer_master_golden
   citizen_id_hash       เลขบัตร (hash / เข้ารหัส · ตาม PDPA)
   title_th, first_name_th, last_name_th
   title_en, first_name_en, last_name_en
+  title_gender, title_marital   จากคำนำหน้า (M/F · married/single/child) ใช้ reconcile กับ gender
+  gender                        จากคอลัมน์เพศของระบบต้นทาง
+  birth_date, birth_jan1_flag   วันเกิดตามที่กรอก (ไม่ clean) · ธง 1 ม.ค.
   name_th_source, name_en_source    มาจากระบบไหน
   mobile_primary, email_primary, birth_date
   first_seen_at, last_seen_at, updated_at

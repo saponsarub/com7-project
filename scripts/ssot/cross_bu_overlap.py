@@ -6,7 +6,7 @@
 คร่าวๆ = เทียบ "ชุดของคีย์" ระหว่างระบบ (ยังไม่ใช่การจับคู่รายคนเต็มรูปแบบของ IDENTITY layer)
   - เลขบัตร: เฉพาะเลขบุคคล 13 หลักที่ผ่าน checksum (ขึ้นต้น 1–8)
   - มือถือ: 0[689] + 8 หลัก หลัง normalize · ตัดเบอร์ที่ใช้ร่วมกันมาก (≥ 5 แถวในระบบเดียวกันที่ต่าง id) ไม่ได้ทำ → ตัวเลขมือถือเป็นค่าสูงสุด
-ระบบ: CRM (member_auth.identity_no · members.phone) · ITEC-Rep (Customer2) · K2 (PERSON) · ITOS (S_CUSTOMER / S_CUSTTEL)
+ระบบ: CRM (member_auth.identity_no · members.phone) · ITEC-Rep (Customer2) · K2 (PERSON) · ITOS (dbo.M_CUST_CUSTOMER / M_CUST_PHONE_NO)
 EV7 taxi ไม่อยู่ใน SSOT · GI Core รอสิทธิ์
 คีย์อยู่ในหน่วยความจำเท่านั้น ไม่เขียนลงดิสก์
 """
@@ -55,17 +55,17 @@ def load_k2_itos():
     cur.execute("SELECT TAX_ID, PHONE, PHONE_SECOND FROM dbo.PERSON WITH (NOLOCK)")
     df = pd.DataFrame.from_records(cur.fetchall(), columns=["id", "p1", "p2"])
     add("K2", *keys(df.id, [df.p1, df.p2])); log(f"K2 {len(df):,}")
-    X = "ILOAN_DATASOURCE.ILOAN_DATASOURCE.ext_collection"
-    cur.execute(f"SELECT CUST_CARDNO FROM {X}.S_CUSTOMER")
+    X = "ILOAN_DATASOURCE.ILOAN_DATASOURCE.dbo"           # ทะเบียนลูกค้าตัวเต็มของ ITOS (รวมผู้สมัคร) — ไม่ใช่ ext_collection
+    cur.execute(f"SELECT IDENTITY_NO FROM {X}.M_CUST_CUSTOMER")
     a = pd.DataFrame.from_records(cur.fetchall(), columns=["id"])
-    cur.execute(f"SELECT TEL_PHONE FROM {X}.S_CUSTTEL")
+    cur.execute(f"SELECT NUMBER FROM {X}.M_CUST_PHONE_NO")
     t = pd.DataFrame.from_records(cur.fetchall(), columns=["p"])
     ids, _ = keys(a.id, []); _, mob = keys(None, [t.p])
-    add("ITOS", ids, mob); log(f"ITOS {len(a):,} · tel {len(t):,}")
+    add("ITOS", ids, mob); log(f"ITOS {len(a):,} · phones {len(t):,}")
 
 
 def load_itec():
-    cn = db.connect("itec", timeout=900); last = ""; n = 0
+    cn = db.connect("itec", timeout=900); last = ""; n = 0; found = 0
     while True:
         cur = cn.cursor()
         cur.execute("SELECT TOP (200000) CusCode, Tel, CitizenNo, TaxNo FROM dbo.Customer2 WITH (NOLOCK) "
@@ -75,7 +75,11 @@ def load_itec():
             break
         df = pd.DataFrame.from_records(r, columns=["code", "tel", "cit", "tax"]); last = df.code.iat[-1]; n += len(df)
         idc = df.cit.where(thai_id(df.cit)[2] == 1, df.tax)        # CitizenNo ถ้าเป็นเลขบุคคล ไม่งั้น TaxNo
-        add("ITEC-Rep", *keys(idc, [df.tel]))
+        ids, mob = keys(idc, [df.tel])
+        found += len(ids) + len(mob)
+        if n >= 1_000_000 and found == 0:                  # 1M แถวแรกไม่มีคีย์เลย = ถูก mask
+            raise RuntimeError("Customer2 ถูก mask (Tel = 0xxxxxx) — ต้องได้สิทธิ์ UNMASK ก่อน")
+        add("ITEC-Rep", ids, mob)
         if n % 2_000_000 < 200_000:
             log(f"ITEC {n:,}")
         if len(df) < 200000:

@@ -2,7 +2,20 @@
 
 ระบบที่รองรับธุรกิจ EV ของกลุ่ม COM7 — ธุรกิจ → [[EV Business]]
 
-ต่อฐานได้แล้ว 1 ระบบ: **ฐาน EV7 Taxi** (ด้านล่าง · probe 2026-11-16) — ส่วนอื่นในหน้านี้มาจากเอกสาร ไม่ใช่จากการ probe
+**ต่อฐานได้แล้ว 2 ระบบ (ตรวจข้อมูล 2026-11-18):**
+
+| ฐาน | บทบาท | ขนาด | โน้ต |
+|---|---|---|---|
+| **GI Core** — MySQL `aion` (DigitalOcean) | ต้นน้ำ: ลูกค้า · lead · ทดลองขับ · จอง · สัญญา · สต็อก · ใบสมัครแท็กซี่ → ส่งมอบ | 222 ตาราง · 1.19M แถว · ~240 MB | [[GI Core Overview]] · [[GI Core - Table Inventory]] |
+| **EV7 Taxi DB** — SQL Server `EV7` (LOB_DB_PROD) | ปลายน้ำของแท็กซี่: สัญญา · งวด · รับเงิน · ติดตามหนี้ · GPS · ตัด/คืนการชาร์จ | 50 ตาราง · 48.3M แถว · ~21 GB | [[EV7 Taxi DB Overview]] |
+
+```
+GI Core  taxi (สมัคร → อนุมัติ → สัญญา → ส่งมอบ) ══ id_taxi ══►  EV7 Taxi DB  (สัญญา · งวด · ชำระ · GPS · ตัดไฟ)
+         ลูกค้า Aion: interesting → testdrive → booking → contract
+```
+ตรวจข้ามฐานแล้วสอดคล้อง: `id_taxi` ของ EV7 เจอใน GI Core 2,843 / 2,844 · เลขบัตรลูกค้า EV7 เจอใน GI Core 100%
+
+ส่วนอื่นในหน้านี้ (Ev7core · Ev7 tracking · ระบบรอบข้าง) มาจากเอกสาร ยังไม่ได้ probe
 
 ---
 
@@ -14,7 +27,7 @@
 | **Ev7 tracking**   | ใบสั่งงาน · ตรวจสภาพรถ · ซ่อมบำรุง · background check                                                             |               18 |
 | **365** (Dynamics) | บัญชี · ต้นทุน · คลังรถ · แบรนด์/รุ่นรถ · BI                                                                      |      9 (+2 ร่วม) |
 | **K2** (`HPCOM7`)  | ใบแจ้งหนี้ · การชำระคืน · บิลค้าง · คืนเงิน · ค่าปรับจราจร · e-Tax                                                |      8 (+2 ร่วม) |
-| **GI Core**        | ระบบหลักเดิมฝั่ง GI — MySQL · 166 Prisma models · มี RPA ยิงข้อมูลไป D365                                         |                — |
+| **GI Core**        | ระบบหลักฝั่ง GI — MySQL ฐาน `aion` · Prisma (ฐานจริง 222 ตาราง) · log ส่งข้อมูลไป MIS ใน `mis_api_log` → [[GI Core Overview]] |                — |
 | **ici** (ICI)      | ประกันภัย (iCare Insurance) — รายละเอียด → [[iCare Insurance (ICI)]]                                              |          8 ผลิตภัณฑ์ |
 | **Gtrack Smarth**  | GPS tracking ตำแหน่งรถ                                                                                            |                1 |
 | **3CX**            | ระบบโทรศัพท์ / เบอร์เสมือน                                                                                        |                1 |
@@ -22,27 +35,11 @@
 
 จำนวนโมดูลมาจากการเทียบกับ Ontime 88 โมดูล → [[EV China Benchmark]]
 
-### ฐาน EV7 Taxi (probe 2026-11-16) — โปรเจกต์ EV taxi app แยกจาก SSOT
-> ไม่ใช่แหล่งข้อมูลของ SSOT Customer Master (ฝั่ง EV ของ SSOT รอ **GI Core**) · ใช้กับ `scripts/taxi` (`ev7_sync.py` ดึง GPS ตรงจากฐานแบบ incremental)
-| | |
-|---|---|
-| ใช้กับ | โปรเจกต์ EV taxi — สัญญาเช่าซื้อแท็กซี่ EV · ตารางงวด · การชำระเงิน · GPS **(ไม่ใช่ GI Core)** |
-| เครื่อง | SQL Server 2019 `43.254.133.143\LOB_DB_PROD,1433` · ฐาน `EV7` · 50 ตาราง (สร้าง มี.ค.–พ.ย. 2026) |
-| เข้าถึง | `scripts/db.py` profile **`ev7`** · env `EV7DB_USER` / `EV7DB_PWD` (ไม่ใช่ `EV7_USER` — ชื่อนั้นเป็นรหัสเข้าเว็บ dashboard) |
-| กติกา | นับแถวด้วย `sys.partitions` (ห้าม join `sys.allocation_units` — นับซ้ำ) แทน `COUNT(*)` · ใส่ `WITH (NOLOCK)` + `TOP` / ช่วงเวลาเสมอ |
+### ฐาน EV7 Taxi → [[EV7 Taxi DB Overview]]
+สัญญา · งวด · รับเงิน · ติดตามหนี้ · GPS · ตัด/คืนการชาร์จ (ตรวจซ้ำ 2026-11-18) — ลูกค้าชุดนี้มีครบใน GI Core แล้ว จึงไม่ใช่แหล่งลูกค้าหลักของ SSOT · ใช้กับ `scripts/taxi` (`ev7_sync.py` ดึง GPS แบบ incremental)
 
-| ตาราง | แถว | เก็บอะไร |
-|---|--:|---|
-| `EV7_SMARTTAXI_TRACKING` | 41.2M (12.7 GB) | GPS / มิเตอร์ / แบตเตอรี่ รายรถ — ไม่มีข้อมูลลูกค้า |
-| `EV7_CUSTOMER_CARD` | 2.58M | ตารางงวดตามสัญญา (`CONTRACT_NO` · `INSTALL_NO` · `DUE_DATE` · ยอด) |
-| `EV7TobePaid` · `EV7_HISTORY_PAID` · `EV7_BANK_IMPORT` | 1.62M · 539k · 518k | ยอดที่ต้องจ่าย · ประวัติจ่าย · ไฟล์ธนาคาร |
-| `EV7_COLLECTION_HIST` · `EV7_HISTORY_COLLECTION` | 344k · 117k | ประวัติติดตามหนี้ |
-| `EV7_CUSTOMER_OPERATION` | 2,835 | **ลูกค้า** — คำนำหน้า · ชื่อ · `identitycard` · ที่อยู่/จังหวัด · รถ · วันทำสัญญา |
-| `EV7_ContractInformation` | 2,646 | **สัญญา** — `CUSTOMER_NAME` (ชื่อเต็มช่องเดียว) · `CITIZEN_ID` (มี 689) · `PHONE` (684) |
-| `EV7_PERSON` | 0 | ว่าง |
-
-**ลูกค้า EV7 หลัง cleansing (2026-11-16 · `scripts/ev7/ev7_customer_cleansing.ipynb`):** 5,481 แถวจาก 2 ตาราง → **3,026 คนไม่ซ้ำ** · อยู่ทั้ง 2 ตาราง 2,446 · มีเลขบัตร 2,831 (94%) · มือถือ 684 (23%)
-- จับคู่ด้วยเลขบัตร + ชื่อ-นามสกุลเดียวกัน (ฐานเล็ก) · ไม่มีกลุ่มที่เลขบัตรขัดกัน
+### SSOT ฝั่ง EV → [[GI Core Overview#ใช้กับ SSOT Customer Master]]
+ได้สิทธิ์ GI Core แล้ว 2026-11-18 (เดิม SSOT รอ GI Core) — คีย์หลักคือมือถือ 98% · เลขบัตร 27% · อีเมลใช้ไม่ได้
 
 ---
 

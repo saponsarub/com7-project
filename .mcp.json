@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "com7-mis": {
+      "type": "http",
+      "url": "https://192.168.43.79:8765/mcp",
+      "headers": {
+        "Authorization": "Bearer ${C7MCP_TOKEN}"
+      }
+    },
+    "com7-mis-mcp-dwh-250-18963": {
+      "type": "http",
+      "url": "https://192.168.43.79:8765/dwh-250-18963/mcp",
+      "headers": {
+        "Authorization": "Bearer ${C7MCP_TOKEN}"
+      },
+      "timeout": 600000
+    }
+  }
+}

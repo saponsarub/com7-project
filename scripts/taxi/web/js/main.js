@@ -44,6 +44,7 @@
     if (location.search.includes('followtest')) followtest();
     if (location.search.includes('clocktest')) clocktest();
     if (location.search.includes('cleartest')) cleartest();
+    if (location.search.includes('chatclosetest')) chatclosetest();
     if (location.search.includes('layoutdump')) setTimeout(layoutdump, 3000);
     const lt = new URLSearchParams(location.search).get('livetest');
     if (lt != null) startLiveTest(+lt || 1);

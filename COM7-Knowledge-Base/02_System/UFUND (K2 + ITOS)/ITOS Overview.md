@@ -2,7 +2,7 @@
 
 > **นับ 2026-11-10** (ผ่าน linked server `ILOAN_DATASOURCE` บนเครื่อง K2): external table **282** · ตารางในฐาน **301** · view 14
 > สร้างหลังวัดขนาด 2026-10-15: external `dbo.CASH_RECEIVE_T_BillPay_Invoice` (1 พ.ย.) · ตาราง `ITOS_STAGE_INVOICE` (1.33M · 1 พ.ย.) · `ITOS_STAGE_REPAY_DATE` (2.04M · 1 พ.ย.) · `ITOS_COLLECTION_DETAIL_SNAPSHOT` (122k · 1 พ.ย.) · `ITOS_EOM_RECEIPT_WORK` (283k · 20 ต.ค.)
-> (`ext_collection.R_SNAP` · `ITOS_EOM_INSTALLMENT_WORK` 7.77M · `ITOS_COLLECTION_DETAIL_EOM` สร้าง 10 ต.ค. ก่อนวัดขนาด) · รายการเต็ม `_raw/itos-objects-2026-11.csv`
+> (`ext_collection.R_SNAP` · `ITOS_EOM_INSTALLMENT_WORK` 7.77M · `ITOS_COLLECTION_DETAIL_EOM` สร้าง 10 ต.ค. ก่อนวัดขนาด) · รายการเต็ม `11_DB_Catalog/_archive/itos_2026-11/itos-objects-2026-11.csv`
 > หมายเหตุ: `ILOAN_DATASOURCE` ไม่อยู่ในรายชื่อฐานของเครื่อง K2 โดยตรง — ต้องอ้างแบบ `ILOAN_DATASOURCE.ILOAN_DATASOURCE.<schema>.<ตาราง>` เท่านั้น (`database=` ใน connection string ใช้ไม่ได้)
 
 ระบบสินเชื่อ/ติดตามหนี้ของ **UFUND (Thunder FinFin)** — ระบบที่ K2 กำลังย้ายไปหา
@@ -182,5 +182,21 @@ ILOAN_DATASOURCE.ILOAN_DATASOURCE.ext_collection.<ตาราง>
 ---
 
 ## เชื่อมกับโน้ตอื่น
+
+## ฟิลด์ UFUND portfolio → ITOS (สำรวจ 26 พ.ย. 2026)
+
+แม็ปฟิลด์ตาม template "ufund portfilio table design" ครบ 66 ฟิลด์ → `D:\SSOT_TEST\03_docs\UFUND_Portfolio_ITOS_Mapping.xlsx` (สร้างด้วย `02_code\bronze\itos\portfolio_field_map.py`)
+- ✓ ใช้ได้ตรง 30 · ~ ต้องคำนวณ/ประกอบ 22 · ? ต้องยืนยัน 6 · ✗ ไม่มีใน ITOS 8
+- **ใบสมัคร** `dbo.R_APPLICATION` 1,249,328 ใบ · `LOAN_PRODUCT_ID` = HP6 ทั้งหมด · สถานะ `STATUS`: R ไม่อนุมัติ 570,079 · O เสร็จสมบูรณ์ (เปิดสัญญา) 514,345 · C1 ยกเลิกใบคำขอ 145,979 · AW รอเปิดสัญญา 14,454 · AE บันทึกใบคำขอ 4,372 · C2 ยกเลิกหลังอนุมัติ 89 · W รอพิจารณา 10
+- **ตารางแปลรหัส `dbo.HP_COMMON_MASTER`** (1,635 แถว · 197 กลุ่มตาม `MASTER_TYPE_ID` · `MASTER_ID` → `NAME_THA` / `NAME_ENG` · `VALUE1` = กลุ่มแม่) — ใช้แทน lookup แยก:
+  - `AppStatus` (สถานะใบสมัคร) · `AppSubStatus` (R001 ไม่ผ่านเงื่อนไขบริษัท · C1001–C1004 เหตุผลยกเลิก · AW0xx ขั้นรอเปิดสัญญา)
+  - `ContractStatus` ACT ปกติ · CLS ปิดบัญชี · TEM ยกเลิกสัญญา · `ContractSubStatus` 100 ปกติ · 102 ปิดก่อนกำหนด · 103 ปิดปกติ · 201 ยกเลิกสัญญา · **208 ปิดหนี้สูญ (WriteOff)** · 214 บอกเลิกสัญญา (ไม่มีรหัสขายหนี้)
+  - `LoanProduct` HP6 = สินเชื่อเช่าซื้อสินค้า (โทรศัพท์ Tablet เครื่องใช้ไฟฟ้า อื่นๆ) · `AddressType` AD01 ปัจจุบัน · AD02 ทะเบียนบ้าน/ภพ.20 · AD03 ที่ทำงาน · AD04 จัดส่งเอกสาร · AD05 ภพ.20 · `PhoneNoType` P02 มือถือ · `CustomerTitle` (241) · `Relationship` · `ApproveReason`
+  - ยังไม่มีชื่อ: รหัส DV / RJ / RW ใน `R_APP_APPROVEL` (`HP_COMMON_CA_STATUS_DESC` ชื่อเป็น NULL)
+- วันที่แต่ละสถานะอยู่ใน `R_APPLICATION_TRACK.CREATE_DATE` · `BOOKING_DATE` มีเฉพาะใบที่ทำสัญญา · `CONTRACT_DATE` มีทุกใบแม้ถูกปฏิเสธ (ใช้เป็นวันอนุมัติไม่ได้)
+- **ผู้ค้ำประกัน**: `R_APP_GUARANTOR` ว่าง → สินเชื่อมือถือใน ITOS ไม่มีผู้ค้ำ (Student อยู่ K2)
+- **credit score**: `R_APP_CALL_EGG.EGG_CREDIT_LIMIT` / `ITOS_STAGE_CONTRACT_BASE.CREDIT_SCORING` เป็น**วงเงิน (บาท)** ไม่ใช่คะแนน
+- ยอดสัญญาปัจจุบัน `ITOS_STAGE_CONTRACT_BASE` (401,696) ไม่มี PAID/REMAINING ของเงินต้น/ดอกเบี้ย และ `PERIOD_DUE_DATE` มีแค่ 6% → ภาพสิ้นเดือน `ITOS_COLLECTION_DETAIL_EOM` ครบ (14 เดือน 2025-09-30 → 2026-10-31 · มี `WRITEOFF_DATE` · ค่าปรับ/ค่าติดตามที่จ่ายจริง)
+- ไม่พบวันขายหนี้ (debt sale) ใน ITOS
 
 [[UFUND]] · [[K2 Overview]] · [[ITOS - Query Cookbook]] · [[Collection Union (K2 + ITOS)]] · [[K2 + ITOS Integration]] · [[System Inventory]] · [[Customer Identity]] · [[Data Standardization & Quality]] · [[K2 + ITOS - Storage Sizing]]

@@ -143,6 +143,42 @@ function layoutdump() {
   pre.textContent = [`inner ${innerWidth} · doc scroll ${document.documentElement.scrollWidth}`, r('.top'), r('.brand'), r('.search'), r('#askBtn'), r('.chat'), r('.chat-log'), r('.msg.bot'), r('.side')].join('\n');
   document.body.appendChild(pre);
 }
+/* ?chatclosetest — ask the chat things that move the map, then close the chat → the map is back to how it was, the chat starts over */
+async function chatclosetest() {
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
+  const out = [], shown = () => { computeNow(); return nowData().length; };
+  await wait(1500);
+  for (let k = 0; k < 20 && map.isMoving(); k++) await wait(500);      // the opening view settles first
+  const c0 = map.getCenter(), z0 = map.getZoom();
+  out.push(`start view: ${c0.lng.toFixed(4)}, ${c0.lat.toFixed(4)} · zoom ${z0.toFixed(2)}`);
+  const before = { sel: S.sel, panel: S.panel, a: S.a, b: S.b, live: isLive(), zone: S.zone, ev: S.ev, drawn: shown() };
+  out.push(`before: ${JSON.stringify(before)}`);
+  const v = NOW.find(d => d.st === 'vacant').v;
+  await Chat.send(`where is ${plateOf(v)}`);
+  await Chat.send('Which cars left the zone today?');
+  await Chat.send('EV chargers near Siam');
+  await wait(1200);
+  out.push(`during chat: sel ${S.sel} · panel ${S.panel} · a ${S.a} · b ${S.b} · live ${isLive()} · ev ${S.ev} · chargers ${EV_FOCUS.length} · highlight ${S.highlight ? S.highlight.size : 0} · moved ${hav(map.getCenter().lng, map.getCenter().lat, c0.lng, c0.lat).toFixed(1)} km`);
+  Chat.close();
+  await wait(1500);
+  for (let k = 0; k < 20 && map.isMoving(); k++) await wait(500);
+  const after = { sel: S.sel, panel: S.panel, a: S.a, b: S.b, live: isLive(), zone: S.zone, ev: S.ev, drawn: shown() };
+  out.push(`after close: ${JSON.stringify(after)}`);
+  out.push(`camera back: ${hav(map.getCenter().lng, map.getCenter().lat, c0.lng, c0.lat) < 0.05 && Math.abs(map.getZoom() - z0) < 0.05} · highlight ${S.highlight} · chargers ${EV_FOCUS.length} · chat messages ${$$('#chatLog .msg').length} (welcome only) · my questions ${$$('#chatLog .msg.me').length} · AI history ${Agent.history.length}`);
+  out.push(`same as before: ${JSON.stringify(before) === JSON.stringify(after)}`);
+  // 2) looking at one car in History, ask about an area, close → back on that car at that time
+  selectVehicle(v, false, 'hide'); setT(S.T - 3600); await wait(500);
+  const b2 = { sel: S.sel, others: S.others, panel: S.panel, T: S.T, live: isLive() };
+  await Chat.send('How many cars are in Phuket now?');
+  out.push(`car + history, asked about Phuket: sel ${S.sel} · T moved ${S.T !== b2.T}`);
+  Chat.close(); await wait(1500);
+  const a2 = { sel: S.sel, others: S.others, panel: S.panel, T: S.T, live: isLive() };
+  out.push(`after close: ${JSON.stringify(a2)} · same as before: ${JSON.stringify(b2) === JSON.stringify(a2)}`);
+  // 3) open and close without asking → nothing changes
+  const c3 = map.getCenter(); Chat.open(); Chat.close(); await wait(300);
+  out.push(`open + close only: map unchanged ${hav(map.getCenter().lng, map.getCenter().lat, c3.lng, c3.lat) < 0.001} · car kept ${S.sel === v}`);
+  const pre = document.createElement('pre'); pre.id = 'chatclose'; pre.textContent = out.join('\n'); document.body.appendChild(pre);
+}
 /* ?cleartest — the reported case: ask the chat for one car, then do something else → the page must not stay stuck on that car;
    then "Clear all" must reset filters, the car, the time and the chat */
 async function cleartest() {

@@ -1,0 +1,32 @@
+{
+ "db": "itos",
+ "title": "ITOS · UFUND new (ILOAN_DATASOURCE ผ่าน linked server ของ K2)",
+ "engine": "linked",
+ "profile": "k2",
+ "database": "HPCOM7",
+ "server_version": "Microsoft SQL Server 2017 (RTM-GDR) (KB5046857) - 14.0.2070.1 (X64) ",
+ "snapshot": "2026-11-18T12:30:24",
+ "tables": 301,
+ "views": 15,
+ "columns": 7637,
+ "fks": 0,
+ "view_definitions": 15,
+ "notes": [],
+ "profile_at": "2026-11-18T11:25:31",
+ "profiled_tables": 11,
+ "lookups": 0,
+ "profile_log": [
+  "dbo.M_CUST_CUSTOMER: 20,000 rows sample · 48 cols · 8.5s",
+  "dbo.M_CUST_PHONE_NO: 20,000 rows sample · 13 cols · 3.1s",
+  "dbo.M_CUST_ADDRESS: 20,000 rows sample · 32 cols · 4.9s",
+  "ext_collection.S_CONTRACT: 20,000 rows sample · 71 cols · 15.9s",
+  "ext_collection.S_ASSET: 20,000 rows sample · 44 cols · 12.5s",
+  "ext_collection.S_OUTSTANDING: 20,000 rows sample · 48 cols · 16.9s",
+  "dbo.ITOS_COLLECTION_DETAIL_EOM: 20,000 rows sample · 66 cols · 20.2s",
+  "dbo.ITOS_COLLECTION_DETAIL: 16,742 rows sample · 65 cols · 29.0s",
+  "dbo.ITOS_STAGE_CONTRACT_BASE: 20,000 rows sample · 45 cols · 12.5s",
+  "dbo.ITOS_STAGE_INVOICE: 20,000 rows sample · 5 cols · 2.6s",
+  "dbo.ITOS_STAGE_PRODUCT_ASSET: 20,000 rows sample · 8 cols · 7.2s"
+ ],
+ "indexes": 0
+}

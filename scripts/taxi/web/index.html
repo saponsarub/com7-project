@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/map.css">
 <link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/charts.css">
 </head>
 <body>
 <div class="app">
@@ -41,6 +42,7 @@
     <div class="kpi"><span class="v num" id="kPark">–</span><span class="k"><i class="dot" style="background:var(--slate)"></i>parked</span></div>
     <div class="kpi out"><span class="v num" id="kOut">–</span><span class="k"><i class="dot ring"></i>outside zone</span></div>
   </div>
+  <a class="clear-all" href="gi.html" title="GI sales dashboard" style="text-decoration:none;display:inline-flex;align-items:center">ยอดขาย GI</a>
   <button type="button" class="clear-all" id="clrAll" hidden></button>
   <button type="button" class="ask-btn" id="askBtn" aria-controls="chat" aria-expanded="false">Ask</button>
 </header>
@@ -169,6 +171,7 @@
 <script src="js/assistant/nlu.js"></script>
 <script src="js/assistant/tools.js"></script>
 <script src="js/assistant/agent.js"></script>
+<script src="js/assistant/charts.js"></script>
 <script src="js/assistant/chat.js"></script>
 <script src="js/ui/search.js"></script>
 <script src="js/dev/selftest.js"></script>

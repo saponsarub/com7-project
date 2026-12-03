@@ -86,6 +86,28 @@ PROFILES = {
         "user_env": "FO_USER",
         "pwd_env": "FO_PWD",
     },
+    # 🆕 2026-11 SSOT ปลายทาง (ทดสอบ ingest) — เครื่อง 250 · ฐานใหม่ที่ ingest สร้างเอง · ตัวเดียวที่ "เขียน" ได้
+    #   user admin ของเครื่อง 250 → env SSOT_TEST_USER / SSOT_TEST_PWD (ห้ามใช้ MIS_USER ซึ่งเป็นสิทธิ์อ่าน view)
+    #   account นี้สร้างฐานใหม่ไม่ได้ (ไม่ใช่ dbcreator) → ใช้ฐาน _db1_… (ฐานเดียวกับ ITEC-MIS) · เขียนได้เฉพาะ schema ของเรา
+    #   raw_<bu> · stg · meta — ห้ามแตะ schema เดิม ci · dbo · dim · fact · raw · rpt
+    "ssot_test": {   # ถังทดสอบ — ยังไม่ใช่ SSOT จริง
+        "ชื่อ": "SSOT RAW (ทดสอบ) — เครื่อง 250 · ฐาน _db1_ · schema raw_*/stg/meta",
+        "server": os.environ.get("SSOT_TEST_SERVER", "192.168.43.250,18963"),
+        "database": os.environ.get("SSOT_TEST_DB", "_db1_3f9c2a7e-8b41-4d6f-9c25-1a7e5c0d2b8f"),
+        "user_env": "SSOT_TEST_USER",
+        "pwd_env": "SSOT_TEST_PWD",
+    },
+    # 🆕 2026-11 EV GI — ระบบขายรถ EV (Aion & EV7): booking · stock · testdrive · taxi (MySQL บน DigitalOcean)
+    #   โครงสร้างตาม D:\GI_EV\EV_GI_database\schema.prisma · account data_analyst อ่านอย่างเดียว · ต้อง SSL
+    "evgi": {
+        "ชื่อ": "EV GI — Aion & EV7 (MySQL · DigitalOcean)",
+        "engine": "mysql",
+        "server": os.environ.get("EVGI_SERVER", "db-com7operation-do-user-9428222-0.b.db.ondigitalocean.com"),
+        "port": int(os.environ.get("EVGI_PORT", "25060")),
+        "database": os.environ.get("EVGI_DB", ""),
+        "user_env": "EVGI_USER",
+        "pwd_env": "EVGI_PWD",
+    },
     # ฐานต้นทางของ fo — ยังไม่เรียบเรียง ต้องกรอง SysSourceRef = FO เอง
     "fo_raw": {
         "ชื่อ": "D365 F&O ต้นทาง — tb_InventTrans",
@@ -100,7 +122,8 @@ PROFILES = {
 def creds(profile):
     """คืน (user, pwd) — ไม่คืนค่าจริงออกไปข้างนอก ใช้ภายในเท่านั้น"""
     p = PROFILES[profile]
-    return os.environ.get(p["user_env"]), os.environ.get(p["pwd_env"])
+    u, w = os.environ.get(p["user_env"]), os.environ.get(p["pwd_env"])
+    return (u.strip() if u else u), (w.strip() if w else w)          # กันช่องว่างติดมาตอน copy ค่าไปตั้ง env
 
 
 def ready(profile):
