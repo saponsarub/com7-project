@@ -132,29 +132,45 @@ const Agent = {
   },
 
   /* ── AI agent: stateless server proxy · tools run here ────────────── */
+  /* The server runs its own tools (GI sales data · knowledge base · charts) and returns every new message to append;
+     when the model also asked for map tools, those run here and all results go back together in one message.
+     Page context goes inside the question once (never re-sent elsewhere) so earlier turns never change. */
   async askRemote(q) {
-    const msg = sanitizePlates(q);
-    this.history.push({ role: 'user', content: msg });
-    for (let step = 0; step < 8; step++) {
-      const r = await fetchTimeout(this.endpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: this.history, context: pageContext() }),
-      }, AI.timeoutMs);
-      if (!r.ok) { this.history.pop(); throw new Error('server ' + r.status); }
-      const j = await r.json();
-      if (j.error) { this.history.pop(); throw new Error(j.error); }
-      this.history.push({ role: 'assistant', content: j.content });           // echoed back exactly as received
-      const uses = j.content.filter(b => b.type === 'tool_use');
-      if (j.stop_reason !== 'tool_use' || !uses.length) {
-        this.trim();
-        const text = j.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-        return { text: text || (j.stop_reason === 'refusal' ? 'The assistant declined to answer that.' : '…') };
+    const mark = this.history.length;
+    this.history.push({ role: 'user', content: `[บริบทหน้า: ${JSON.stringify(pageContext())}]\n` + sanitizePlates(q) });
+    const texts = [], charts = [];
+    let cost = 0;
+    try {
+      for (let step = 0; step < 8; step++) {
+        const r = await fetchTimeout(this.endpoint, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ page: 'map', messages: this.history }),
+        }, AI.timeoutMs);
+        let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
+        if (!r.ok || !j || j.error) throw new Error((j && j.error) || 'server ' + r.status);
+        const msgs = j.messages || [{ role: 'assistant', content: j.content }];      // echoed back exactly as received
+        this.history.push(...msgs);
+        msgs.filter(m => m.role === 'assistant').forEach(m => m.content.forEach(b => { if (b.type === 'text' && b.text.trim()) texts.push(b.text.trim()); }));
+        charts.push(...(j.charts || []));
+        cost += j.cost_usd || 0;
+        const last = msgs[msgs.length - 1];
+        const uses = last && last.role === 'assistant' ? last.content.filter(b => b.type === 'tool_use') : [];
+        if (j.stop_reason !== 'tool_use' || !uses.length) {
+          this.trim();
+          const text = texts.join('\n\n') || (j.stop_reason === 'refusal' ? 'The assistant declined to answer that.' : '…');
+          return { text, charts, note: cost ? `~$${cost.toFixed(3)}${j.budget_left_usd != null ? ` · เหลือวันนี้ $${j.budget_left_usd}` : ''}` : null };
+        }
+        const done = j.server_results || {};
+        this.history.push({ role: 'user', content: uses.map(b => done[b.id]
+          ? Object.assign({ type: 'tool_result', tool_use_id: b.id, content: done[b.id].content }, done[b.id].is_error ? { is_error: true } : {})
+          : { type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(runTool(b.name, b.input)) }) });
       }
-      const results = uses.map(b => ({ type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(runTool(b.name, b.input)) }));
-      this.history.push({ role: 'user', content: results });
+    } catch (e) {
+      this.history.length = mark;            // forget the failed question entirely
+      throw e;
     }
     this.trim();
-    return { text: 'Stopped after too many steps — try a simpler question.' };
+    return { text: texts.join('\n\n') || 'Stopped after too many steps — try a simpler question.', charts };
   },
   trim() {   // keep the last ~6 questions; always cut at a plain user question so tool_use/tool_result pairs stay together
     const starts = this.history.map((m, i) => m.role === 'user' && typeof m.content === 'string' ? i : -1).filter(i => i >= 0);

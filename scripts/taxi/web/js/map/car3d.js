@@ -40,7 +40,7 @@ function car3dLayers(data) {
     id: 'car3d', data, mesh: carMesh(), pickable: true, sizeScale: s,
     getPosition: d => [d.x, d.y, 0],
     getOrientation: d => [0, -d.h, 0],                          // [pitch, yaw, roll] · heading is clockwise, yaw counter-clockwise
-    getScale: d => d.v === sel ? [1.35, 1.35, 1.35] : [1, 1, 1],
+    getScale: d => d.v === sel ? [2, 2, 2] : [1, 1, 1],
     getColor: d => d.out ? rgba(COL[d.st].map(c => Math.round(c * 0.85)), alphaOf(d.v, 255)) : rgba(COL[d.st], alphaOf(d.v, 255)),
     material: { ambient: 0.55, diffuse: 0.55, shininess: 40, specularColor: [70, 74, 80] },
     updateTriggers: { getPosition: S.T, getOrientation: S.T, getColor: [S.T, S.sel, S.others], getScale: S.sel },

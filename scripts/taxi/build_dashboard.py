@@ -66,7 +66,7 @@ def _opt(flag):
         return Path(ARGS[i + 1]) if i + 1 < len(ARGS) else None
     return None
 WEB_DIR, BUNDLE = _opt("--web"), _opt("--bundle")
-_pos = [a for k, a in enumerate(ARGS) if not a.startswith("--") and (k == 0 or ARGS[k - 1] not in ("--web", "--bundle", "--db-days"))]
+_pos = [a for k, a in enumerate(ARGS) if not a.startswith("--") and (k == 0 or ARGS[k - 1] not in ("--web", "--bundle", "--db-days", "--start"))]
 OUT_HTML = Path(_pos[0] if _pos else r"D:\Taxi\Taxi_dashboard.html")
 if len(_pos) > 1:
     TEMPLATE = HERE / _pos[1]
@@ -75,6 +75,8 @@ V2 = bool(WEB_DIR or BUNDLE) or "v2" in TEMPLATE.name
 TH_BBOX = (5.5, 20.6, 97.3, 105.7)              # lat_min, lat_max, lon_min, lon_max
 GLITCH_KMH = 200                                # เร็วเกินนี้ทั้งขาเข้าและขาออก = จุดกระโดด
 STALE_BEFORE_H = 1                              # จุดเก่ากว่ารอบดึงแรกเกินนี้ = ค้าง ไม่ใช่การวิ่ง
+# ข้อมูลในแอปเริ่มที่เวลานี้ (ตัดตาม gps_time · ผู้ใช้กำหนด 24 พ.ย. 2026) · เปลี่ยนได้ด้วย --start "YYYY-MM-DD HH:MM"
+DATA_START = pd.Timestamp(ARGS[ARGS.index("--start") + 1] if "--start" in ARGS else "2026-09-30 12:00")
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -145,6 +147,10 @@ def clean(d):
     n0 = len(d)
     d = d[d.gps_time >= w0]
     log["stale_points"] = int(n0 - len(d))
+
+    n0 = len(d)
+    d = d[d.gps_time >= DATA_START]
+    log["before_start"] = int(n0 - len(d))
 
     # จุดกระโดด: เร็วเกินจริงทั้งขาเข้าและขาออก
     d = d.sort_values(["vin", "gps_time"]).reset_index(drop=True)

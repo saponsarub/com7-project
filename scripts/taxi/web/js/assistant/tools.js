@@ -284,7 +284,8 @@ const UI_ACT = {
     S.highlight = null; EV_FOCUS = [];
     this.setTime(T);
     selectVehicle(v, false, 'dim');
-    if (i >= 0) map.flyTo({ center: [POS[2 * i], POS[2 * i + 1]], zoom: Math.max(map.getZoom(), 14), duration: 800 });
+    // close enough to see the car model and the streets around it
+    if (i >= 0) { map.resize(); map.flyTo({ center: [POS[2 * i], POS[2 * i + 1]], zoom: Math.max(map.getZoom(), 16), duration: 900 }); }
   },
   showTrack(v, a, b) {
     S.highlight = null; EV_FOCUS = [];

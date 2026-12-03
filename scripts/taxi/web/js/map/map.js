@@ -48,9 +48,10 @@ function fitThailand() { map.fitBounds(CFG.TH_BOUNDS, { padding: 30, duration: 8
 /* fit the map to [[lon,lat], …] — keeps room for the panels that cover the map */
 function fitPoints(pts, maxZoom = 14) {
   if (!pts.length) return;
+  map.resize();                    // the chat column may have just opened — measure the map as it is now
   if (pts.length === 1) { map.flyTo({ center: pts[0], zoom: Math.max(map.getZoom(), Math.min(maxZoom, 14)), duration: 800 }); return; }
   let x0 = 999, y0 = 999, x1 = -999, y1 = -999;
   for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const chat = document.body.classList.contains('chat-open') ? 380 : 0;
-  map.fitBounds([[x0, y0], [x1, y1]], { padding: { top: 70, bottom: 60, left: 60, right: 60 + chat }, maxZoom, duration: 800 });
+  // the chat is its own column beside the map (the map already shrank) — no extra right padding for it
+  map.fitBounds([[x0, y0], [x1, y1]], { padding: { top: 70, bottom: 60, left: 60, right: 60 }, maxZoom, duration: 800 });
 }
