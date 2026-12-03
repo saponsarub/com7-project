@@ -32,16 +32,28 @@ if ($procs) {
 # 2) newer files (logs) into the repo folder
 robocopy $Old $Repo /E /COPY:DAT /XO /R:1 /W:1 /NFL /NDL /NP /NJH /NJS | Out-Null
 
+function Start-Prefect {
+    # /c (not /k): when Prefect stops, its window closes too - an idle window left inside the folder is what blocks the switch
+    Start-Process cmd.exe -ArgumentList "/c", "`"$Orch\start_server.bat`"" -WorkingDirectory $Orch
+    Start-Process cmd.exe -ArgumentList "/c", "`"$Orch\start_serve.bat`"" -WorkingDirectory $Orch
+}
+
 # 3) rename + junction
 try { Rename-Item $Old (Split-Path $Backup -Leaf) }
-catch { throw "Could not rename $Old (a window or program still has it open - close Explorer/VS Code/cmd windows inside it and run again). $($_.Exception.Message)" }
+catch {
+    Start-Prefect     # never leave the nightly schedule stopped: Prefect back on the old folder, nothing switched
+    Write-Host ""
+    Write-Host "NOT switched - a window is still open inside D:\SSOT_TEST (usually an old 'Prefect server' / 'Prefect serve'" -ForegroundColor Yellow
+    Write-Host "cmd or Windows Terminal window sitting in 02_code\orchestration). Prefect was started again on the old folder," -ForegroundColor Yellow
+    Write-Host "so tonight's runs are safe. To switch: close the OTHER cmd / Terminal windows (not this one), then run this again." -ForegroundColor Yellow
+    exit 1
+}
 New-Item -ItemType Junction -Path $Old -Target $Repo | Out-Null
 if (-not (Test-Path "$Orch\flows.py")) { throw "Junction check failed - $Orch\flows.py not found" }
 Write-Host "D:\SSOT_TEST -> $Repo  (backup: $Backup)" -ForegroundColor Green
 
 # 4) Prefect again, in its own windows
-Start-Process cmd.exe -ArgumentList "/k", "`"$Orch\start_server.bat`"" -WorkingDirectory $Orch
-Start-Process cmd.exe -ArgumentList "/k", "`"$Orch\start_serve.bat`"" -WorkingDirectory $Orch
+Start-Prefect
 Write-Host "Waiting for the scheduler to register the alert-mail job ..."
 $deadline = (Get-Date).AddMinutes(3)
 do {
